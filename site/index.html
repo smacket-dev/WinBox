@@ -134,28 +134,27 @@
     <section class="shell hardware-section" id="hardware" aria-labelledby="hardware-heading">
       <div class="section-copy">
         <h2 id="hardware-heading">Hardware compatibility</h2>
-        <p>Hardware results come from title runs on identified WinBox builds. WinBox requires an x64 CPU with AVX2 and Direct3D 12 with Shader Model 6.6 and directly indexed descriptor heaps. Hardware ray tracing also requires DXR 1.1.</p>
+        <p>Results reflect the configurations tested on identified WinBox builds.</p>
       </div>
       <ul class="hardware-list">
         <li>
-          <h3>NVIDIA GeForce RTX 5070 Ti Laptop GPU</h3>
+          <h3>NVIDIA</h3>
           <span class="hardware-status">Partial test</span>
-          <p>WinBox <code>d35a424</code> showed startup frames on Windows 11 with NVIDIA driver 621.24. Opening-scene rendering with the Series X Ray Tracing preset remains unverified.</p>
+          <p>WinBox <code>d35a424</code> displayed startup frames on the tested configuration. Opening-scene rendering with the Series X Ray Tracing preset remains unverified.</p>
         </li>
         <li>
-          <h3>AMD Radeon RX 7900 XTX</h3>
+          <h3>AMD</h3>
           <span class="hardware-status">Unverified</span>
           <p>Earlier diagnostic runs lack an identified WinBox build.</p>
         </li>
         <li>
-          <h3>Intel Arc B580</h3>
+          <h3>Intel</h3>
           <span class="hardware-status">Unverified</span>
-          <p>A WinBox gameplay test is still needed.</p>
         </li>
         <li>
           <h3>Hardware below minimum requirements</h3>
           <span class="hardware-status hardware-unsupported"><span aria-hidden="true">×</span> Unsupported</span>
-          <p>GPUs that lack the required Direct3D 12 features and CPUs without AVX2 cannot run WinBox.</p>
+          <p>WinBox requires an x64 CPU with AVX2 and a Direct3D 12 GPU and driver with Shader Model 6.6 and directly indexed descriptor heaps. Hardware below these minimums is unsupported. Hardware ray tracing also requires DXR 1.1.</p>
         </li>
       </ul>
       <a class="text-link" href="https://github.com/smacket-dev/WinBox/blob/main/docs/compatibility.md#hardware-compatibility">Hardware requirements and test evidence</a>

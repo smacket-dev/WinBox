@@ -13,9 +13,9 @@ WinBox is an experimental compatibility layer for running supported Xbox Series 
 
 ## Quick start
 
-The tested configuration uses Windows 11 x64. WinBox requires an x64 CPU with AVX2 and a Direct3D 12 GPU and driver that support Shader Model 6.6 and directly indexed descriptor heaps. Gameplay on Windows 10 still needs verification on a WinBox build. WinBox uses your own legally obtained title executable and files. BCPack texture decoding also requires a locally supplied format table.
+The tested configuration uses Windows 11 x64. WinBox requires an x64 CPU with AVX2 and a Direct3D 12 GPU and driver that support Shader Model 6.6 and directly indexed descriptor heaps. Hardware below these minimums is unsupported. Hardware ray tracing also requires DXR 1.1. Gameplay on Windows 10 still needs verification on a WinBox build. WinBox uses your own legally obtained title executable and files. BCPack texture decoding also requires a locally supplied format table.
 
-**GPU compatibility:** WinBox `d35a424` displayed startup frames on the RTX 5070 Ti Laptop GPU. The opening scene with Series X Ray Tracing, the Radeon RX 7900 XTX, and the Intel Arc B580 still need verification. [Builds, settings, and results](docs/compatibility.md#hardware-compatibility)
+**GPU compatibility:** WinBox `d35a424` displayed startup frames on the tested NVIDIA configuration. Opening-scene rendering with Series X Ray Tracing remains unverified. AMD and Intel still need verified WinBox gameplay results. [Builds, settings, and results](docs/compatibility.md#hardware-compatibility)
 
 1. Get the Windows ZIP from [Releases](https://github.com/smacket-dev/WinBox/releases) when available, or [build WinBox from source](#build-verify--package). Put `winbox.exe` beside the supported title executable outside the source checkout.
 2. Put `bcpack-tables.bin` in `%LOCALAPPDATA%\winbox` or set `WINBOX_BCPACK_TABLES` to the full file path.

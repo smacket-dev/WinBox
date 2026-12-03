@@ -8,13 +8,12 @@ WinBox requires an x64 CPU with AVX2 and a Direct3D 12 GPU and driver with Shade
 
 A hardware result applies to the tested WinBox executable, GPU, OS, driver, graphics settings, and observed checkpoint. Use a title run on that build to substantiate any gameplay claim. Upstream results, feature probes, synthetic tests, and code workarounds can guide what to test next.
 
-| Hardware | Status | Evidence |
+| GPU brand or requirement | Status | Evidence |
 | --- | --- | --- |
-| NVIDIA GeForce RTX 5070 Ti Laptop GPU | Partial test | WinBox `d35a424` presented startup frames on Windows 11 build 26300 with NVIDIA driver 621.24. Opening-scene rendering remains unverified with the Series X Ray Tracing preset. See [build verification](#winbox-build-verification). |
-| AMD Radeon RX 7900 XTX | ◯ Unverified | [Historical diagnostic runs](findings.md#what-was-learned-on-the-rx-7900-xtx-2026-11-23-to-2026-11-25) list no traceable WinBox build. A WinBox title run is still needed. |
-| Intel Arc B580 | ◯ Unverified | A WinBox title run is still needed. |
-| GPUs below the graphics requirements | ❌ Unsupported | WinBox needs Shader Model 6.6 and directly indexed descriptor heaps to run translated graphics shaders. |
-| CPUs without AVX2 | ❌ Unsupported | The x64 host CPU must support AVX2. |
+| NVIDIA | Partial test | WinBox `d35a424` presented startup frames on the tested configuration. Opening-scene rendering remains unverified with the Series X Ray Tracing preset. See [build verification](#winbox-build-verification). |
+| AMD | ◯ Unverified | [Historical diagnostic runs](findings.md#what-was-learned-on-the-rx-7900-xtx-2026-11-23-to-2026-11-25) list no traceable WinBox build. A WinBox title run is still needed. |
+| Intel | ◯ Unverified | A WinBox title run is still needed. |
+| Hardware below minimum requirements | ❌ Unsupported | WinBox requires an x64 CPU with AVX2 and a GPU and driver with Direct3D 12, Shader Model 6.6, and directly indexed descriptor heaps. Hardware ray tracing also requires DXR 1.1. |
 
 ### WinBox build verification
 

@@ -3835,9 +3835,19 @@ impl HostHeap {
         crate::copystat::add(crate::copystat::C::DynamicAsked, 1);
         let mut slots = self.next.lock().unwrap_or_else(|e| e.into_inner());
         let Some(first) = slots.alloc(n) else {
-            drop(slots);
+            // Free count and longest run say which it is: fragmentation
+            // (much free, no run of `n`) or slots held past their use.
             static ONCE: std::sync::Once = std::sync::Once::new();
-            ONCE.call_once(|| tracing::warn!(n, "no free dynamic descriptor slots: a table is not made"));
+            ONCE.call_once(|| {
+                tracing::warn!(
+                    n,
+                    free = slots.free(),
+                    longest_free_run = slots.longest_free_run(),
+                    of = self.dynamic,
+                    "no free dynamic descriptor slots: a table is not made"
+                )
+            });
+            drop(slots);
             #[cfg(feature = "diagnostics")]
             {
                 use crate::copystat::{C, add};

@@ -85,14 +85,40 @@ impl DynamicSlots {
         let end = (at as usize).saturating_add(n as usize).min(taken.len());
         let Some(slots) = taken.get_mut(at as usize..end) else { return 0 };
         let given = slots.iter().filter(|t| **t).count() as u32;
-        slots.fill(false);
-        self.free += given;
-        self.too_long = u32::MAX;
+        // Nothing freed, nothing that failed can fit now: keep `too_long`
+        // (as the bitmap does), so a no-op release does not cost a rescan.
+        if given > 0 {
+            slots.fill(false);
+            self.free += given;
+            self.too_long = u32::MAX;
+        }
         given
     }
 
     /// Creates an allocator managing `len` initially free slots (`0..len`).
     pub(crate) fn new(len: u32) -> Self {
+        Self::with_plain(len, plain())
+    }
+
+    /// The production default, the plain scan, whatever `cfg!(test)` picks.
+    #[cfg(test)]
+    pub(crate) fn new_plain(len: u32) -> Self {
+        Self::with_plain(len, true)
+    }
+
+    /// Length of the longest run of free slots: with [`Self::free`], whether
+    /// a refused request met fragmentation (much free, no run long enough)
+    /// or slots held (little free). A full scan, for the cold path only.
+    pub(crate) fn longest_free_run(&self) -> u32 {
+        let (mut longest, mut run) = (0u32, 0u32);
+        for slot in 0..self.len {
+            run = if self.is_taken(slot) == Some(false) { run + 1 } else { 0 };
+            longest = longest.max(run);
+        }
+        longest
+    }
+
+    fn with_plain(len: u32, plain: bool) -> Self {
         if len == 0 {
             return Self {
                 len: 0,
@@ -101,7 +127,7 @@ impl DynamicSlots {
                 too_long: u32::MAX,
                 bits: Vec::new(),
                 full: Vec::new(),
-                plain: plain().then(Vec::new),
+                plain: plain.then(Vec::new),
             };
         }
         let words = (len as usize).div_ceil(64);
@@ -123,7 +149,7 @@ impl DynamicSlots {
             too_long: u32::MAX,
             bits,
             full,
-            plain: plain().then(|| vec![false; len as usize]),
+            plain: plain.then(|| vec![false; len as usize]),
         }
     }
 
@@ -745,8 +771,24 @@ mod tests {
         }
     }
 
+    /// Both allocators the build can pick: the bitmap, and the plain scan
+    /// that is the production default.
+    const MAKERS: [(&str, fn(u32) -> DynamicSlots); 2] =
+        [("bitmap", DynamicSlots::new), ("plain", DynamicSlots::new_plain)];
+
     #[test]
     fn oracle_parity_randomized_all_capacities_and_edge_cases() {
+        oracle_parity(DynamicSlots::new, u32::MAX);
+    }
+
+    #[test]
+    fn plain_scan_matches_the_oracle() {
+        // The plain scan is linear per request: the largest capacity is left
+        // to the bitmap run, which shares every other case.
+        oracle_parity(DynamicSlots::new_plain, 4_097);
+    }
+
+    fn oracle_parity(make: fn(u32) -> DynamicSlots, max_cap: u32) {
         const SIZES: &[u32] = &[0, 1, 2, 3, 7, 16, 32, 63, 64, 65, 127, 128, 129, 512, 4096];
         // Capacities covering 0, 1, non-64-aligned, exact word/summary boundaries, and 262,144.
         let configs: &[(u32, usize, bool)] = &[
@@ -768,8 +810,8 @@ mod tests {
         let mut total_ops = 0usize;
         let mut rng = Rng::new(0xDEAD_BEEF_CAFE_BABE);
 
-        for &(cap, ops, check_every_slot) in configs {
-            let mut slots = DynamicSlots::new(cap);
+        for &(cap, ops, check_every_slot) in configs.iter().filter(|c| c.0 <= max_cap) {
+            let mut slots = make(cap);
             let mut oracle = ReferenceSlots::new(cap);
             let mut live: Vec<(u32, u32)> = Vec::new();
             assert_invariants_and_occupancy(&slots, &oracle, true);
@@ -882,13 +924,13 @@ mod tests {
             assert_eq!(slots.free(), cap);
         }
 
-        assert!(total_ops >= 100_000, "ran {total_ops} ops");
+        assert!(total_ops >= 90_000, "ran {total_ops} ops");
     }
 
     #[test]
     fn wrap_across_cursor_and_no_physical_wrap_parity() {
-        for cap in [63u32, 64, 65, 130, 4097] {
-            let mut slots = DynamicSlots::new(cap);
+        for (cap, (_, make)) in [63u32, 64, 65, 130, 4097].into_iter().flat_map(|cap| MAKERS.map(|m| (cap, m))) {
+            let mut slots = make(cap);
             let mut oracle = ReferenceSlots::new(cap);
 
             // Place cursor in the middle, leave a free gap straddling the cursor.
@@ -1076,7 +1118,13 @@ mod tests {
 
     #[test]
     fn noop_releases_preserve_too_long_watermark() {
-        let mut s = DynamicSlots::new(64);
+        for (name, make) in MAKERS {
+            noop_releases_preserve_too_long_watermark_in(name, make(64));
+        }
+    }
+
+    fn noop_releases_preserve_too_long_watermark_in(name: &str, mut s: DynamicSlots) {
+        eprintln!("{name}");
         // Fragment into alternating taken/free runs so a 16-slot run cannot fit.
         for i in (0..64).step_by(8) {
             assert_eq!(s.alloc(4), Some(i));
@@ -1099,5 +1147,26 @@ mod tests {
         // Releasing a genuinely taken slot resets `too_long`.
         assert_eq!(s.release(8, 4), 4);
         assert_eq!(s.too_long, u32::MAX);
+    }
+
+    #[test]
+    fn longest_free_run_tells_fragmentation_from_held_slots() {
+        for (name, make) in MAKERS {
+            let mut s = make(64);
+            assert_eq!(s.longest_free_run(), 64, "{name}: all free");
+            // Fragmented: every other 4-slot run taken, half free, no run of 8.
+            for i in (0..64).step_by(4) {
+                assert_eq!(s.alloc(4), Some(i), "{name}");
+            }
+            for i in (0..64).step_by(8) {
+                assert_eq!(s.release(i, 4), 4, "{name}");
+            }
+            assert_eq!((s.free(), s.longest_free_run()), (32, 4), "{name}: fragmented");
+            assert_eq!(s.alloc(8), None, "{name}");
+            // Held: only the last four slots free, in one run.
+            let mut held = make(64);
+            assert_eq!(held.alloc(60), Some(0), "{name}");
+            assert_eq!((held.free(), held.longest_free_run()), (4, 4), "{name}: held");
+        }
     }
 }

@@ -4,6 +4,16 @@
 built on the user's machine from files the user supplies. The same applies
 to other titles used for testing, and to any other proprietary material.
 
+## Lawful use
+
+WinBox does not endorse or participate in piracy. Use game files from a
+legally acquired copy of a game that you are authorized to use. WinBox
+and its official releases do not include game executables, game assets,
+or decryption keys.
+
+Do not request, upload, or link to unauthorized copies in issues, pull
+requests, or other project discussions.
+
 ## Not allowed
 
 In any form (files, string literals, fixtures, snapshots, docs):

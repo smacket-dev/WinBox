@@ -9,6 +9,8 @@ WinBox is an experimental compatibility layer for running supported Xbox Series 
 
 **Current milestone: opening 3D scene.** A recorded controller input advanced through the main menu into the opening scene. The next check is live character movement and a working in-game HUD or pause menu. [Evidence and verification criteria](docs/compatibility.md)
 
+> **WinBox does not endorse or participate in piracy.** Use files from a legally acquired copy of a game that you are authorized to use. This repository and its official releases provide WinBox and its documentation. The project does not host game files or link to unauthorized copies. [Asset policy](docs/asset-policy.md)
+
 ## Quick start
 
 You need Windows 11 x64 or an updated Windows 10 x64 installation, a CPU with AVX2, and a Direct3D 12 GPU and driver with Shader Model 6.6 support. WinBox uses your own legally obtained title executable and files. BCPack texture decoding also requires a locally supplied format table.

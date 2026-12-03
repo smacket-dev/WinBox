@@ -26,7 +26,7 @@
       </a>
       <nav aria-label="Primary">
         <a href="#progress">Progress</a>
-        <a href="#status">Status</a>
+        <a href="#status">Benchmarks</a>
         <a href="#quickstart">Setup</a>
         <a href="#architecture">Architecture</a>
       </nav>
@@ -45,7 +45,7 @@
           <h1 id="page-title">Xbox Series code<br><span>on Windows.</span></h1>
           <p class="hero-lead">WinBox runs supported Xbox Series executables on Windows x64 and translates console graphics to Direct3D 12. Check the <a href="https://github.com/smacket-dev/WinBox/blob/main/crates/winbox-game/src/lib.rs">supported build identities</a> in the source.</p>
           <div class="actions">
-            <a class="button primary" data-download href="https://github.com/smacket-dev/WinBox/releases">Browse releases</a>
+            <a class="button primary" data-download href="#cli">Build from source</a>
             <a class="button secondary" href="#quickstart">Setup guide</a>
           </div>
           <p class="release-label" id="release-label">Windows x64 · GitHub Releases</p>
@@ -70,93 +70,56 @@
       <div class="progress-card">
         <div class="progress-heading">
           <div>
-            <p class="eyebrow">Project progress</p>
-            <h2 id="progress-heading">In the world</h2>
+            <p class="eyebrow">Compatibility progress</p>
+            <h2 id="progress-heading">Opening 3D scene reached</h2>
           </div>
-          <strong class="progress-score" aria-hidden="true">40%</strong>
+          <p class="progress-score"><strong>4 of 7</strong> verified</p>
         </div>
 
-        <progress class="compatibility-progress" value="40" max="100" aria-label="Compatibility rubric score" aria-describedby="progress-evidence">40%</progress>
-        <div class="progress-scale" aria-hidden="true">
-          <span>0%</span><span>50% · Playable</span><span>100%</span>
-        </div>
+        <progress class="compatibility-progress" value="4" max="7" aria-label="Compatibility checkpoints" aria-valuetext="4 of 7 checkpoints verified" aria-describedby="progress-evidence">4 of 7</progress>
+        <p id="progress-evidence">These are observed checkpoints for one supported executable build. The menu-to-scene replay also verified startup, the first frame, and menu input.</p>
+        <ol class="milestones" aria-label="Compatibility milestones">
+          <li><strong>Title starts</strong><p>Loads the executable and starts title code.</p><span class="milestone-status verified">Verified</span></li>
+          <li><strong>First frame presents</strong><p>The first presentation starts the replay clock.</p><span class="milestone-status verified">Verified</span></li>
+          <li><strong>Menu responds</strong><p>A controller selection advances the main menu.</p><span class="milestone-status verified">Verified</span></li>
+          <li aria-current="step"><strong>Opening 3D scene</strong><p>The scene renders and can be captured.</p><span class="milestone-status verified">Verified</span></li>
+          <li><strong>In-game control</strong><p>Show character movement and a working HUD or pause menu.</p><span class="milestone-status next">Next check</span></li>
+          <li><strong>Checkpoint and reload</strong><p>Reach new progress and load it from a save.</p><span class="milestone-status">Pending</span></li>
+          <li><strong>Full playthrough</strong><p>Verify progression through the end credits.</p><span class="milestone-status">Pending</span></li>
+        </ol>
 
-        <p id="progress-evidence">A controller replay advanced from the menu into the opening 3D scene, and the benchmark journal records opening gameplay captures. The next milestone requires verified character movement and a working in-game HUD or pause menu.</p>
         <div class="resource-links progress-links">
-          <a class="text-link" href="https://github.com/smacket-dev/WinBox/blob/main/docs/replay.md#timing-a-controller-replay">Controller replay evidence</a>
-          <a class="text-link" href="https://github.com/smacket-dev/WinBox/blob/main/docs/bug-journal.md#2026-12-02-indirect-drop-telemetry-and-full-resolution-captures">Capture and benchmark notes</a>
+          <a class="text-link" href="https://github.com/smacket-dev/WinBox/blob/main/docs/compatibility.md">Evidence and verification criteria</a>
         </div>
-
-        <details class="reference progress-method">
-          <summary>How the progress score works</summary>
-          <p>The first 50 points follow a ladder. Each milestone depends on the one before it, and a partially met step earns half of its increment. At 50, four tracks score how well the game plays. The score measures compatibility, with 100 reserved for full-game completion and all four tracks met.</p>
-
-          <div class="rubric-grid">
-            <div class="rubric-panel">
-              <h3>Getting into the game</h3>
-              <dl class="rubric-list">
-                <div><dt><span>Groundwork</span><span>0–10</span></dt><dd>Loader, system libraries, shader translation, and the graphics layer.</dd></div>
-                <div><dt><span>Executable runs</span><span>10</span></dt><dd>The executable maps, resolves its imports, and begins executing title code.</dd></div>
-                <div><dt><span>First frame</span><span>20</span></dt><dd>The title draws a logo, loading screen, or intro.</dd></div>
-                <div><dt><span>Main menu</span><span>30</span></dt><dd>The title reaches an interactive menu that responds to input.</dd></div>
-                <div class="rubric-current"><dt><span>In the world <small>Verified</small></span><span>40</span></dt><dd>Story mode loads and draws the game world, even with rendering issues.</dd></div>
-                <div><dt><span>Playable</span><span>50</span></dt><dd>You can move a character in the world and use the in-game HUD or pause menu.</dd></div>
-              </dl>
-            </div>
-
-            <div class="rubric-panel">
-              <h3>Groundwork weights</h3>
-              <dl class="rubric-list">
-                <div><dt><span>Loader and system libraries</span><span>2 pts</span></dt><dd>PE loading and implementations of console-only imports.</dd></div>
-                <div><dt><span>Shader translation</span><span>2.8 pts</span></dt><dd>Share of the title’s precompiled RDNA2 shaders translated to PC formats such as DXIL or SPIR-V.</dd></div>
-                <div><dt><span>Graphics layer</span><span>3.2 pts</span></dt><dd>Translation of D3D12.X devices, command lists, pipelines, draws, and presentation to a PC graphics API.</dd></div>
-                <div><dt><span>Proven on another game</span><span>2 pts</span></dt><dd>The same layer runs another retail Xbox Series game.</dd></div>
-              </dl>
-            </div>
-
-            <div class="rubric-panel">
-              <h3>Playing well</h3>
-              <p>These tracks start once Playable is verified.</p>
-              <dl class="rubric-list">
-                <div><dt><span>Story progress</span><span>17.5 pts</span></dt><dd>From the opening through the prologue, first missions, first act, halfway point, credits, and 100% completion.</dd></div>
-                <div><dt><span>Rendering</span><span>12.5 pts</span></dt><dd>From broken output through mostly unlit geometry, missing effects, and minor glitches to a console match.</dd></div>
-                <div><dt><span>Performance</span><span>10 pts</span></dt><dd>Average FPS on a named PC, divided by 30 and capped at full credit.</dd></div>
-                <div><dt><span>Stability</span><span>10 pts</span></dt><dd>From frequent crashes to stable play over long sessions.</dd></div>
-              </dl>
-            </div>
-          </div>
-        </details>
       </div>
     </section>
 
     <section class="section shell status-section" id="status" aria-labelledby="status-heading">
       <div class="section-copy">
-        <p class="eyebrow">Project status</p>
-        <h2 id="status-heading">The road to 30 FPS.</h2>
-        <p>Previous benchmark runs reached the opening 3D scene and recorded frame-time spikes. Sustained 30 FPS, Xbox Series X visual parity, and long-session stability still need verification.</p>
-        <a class="text-link" href="https://github.com/smacket-dev/WinBox/blob/main/docs/bug-journal.md#2026-12-02-trunk-baseline-and-runtime-bcpack-tables">Main-branch benchmark journal</a>
+        <p class="eyebrow">Benchmarks</p>
+        <h2 id="status-heading">Opening replay performance</h2>
+        <p>A 118-second replay on an RTX 5070 Ti Laptop GPU used native 1440p, DLSS Quality to 4K, and hardware ray tracing. The replay showed incorrect dark surfaces and frame times above the 30 FPS budget. Longer sessions still need verification.</p>
+        <a class="text-link" href="https://github.com/smacket-dev/WinBox/blob/main/docs/bug-journal.md#2026-12-02-trunk-baseline-and-runtime-bcpack-tables">Benchmark setup and results</a>
       </div>
 
       <figure class="benchmark">
-        <div class="benchmark-heading">
-          <h3>Historical Windows benchmark</h3>
-        </div>
-        <p>Fresh-save replay from an earlier build</p>
+        <div class="benchmark-heading"><h3>Opening scene frame times</h3></div>
+        <p>671 heavy frames during the recorded run.</p>
         <div class="measurements">
           <div class="measure">
             <span>30 FPS frame budget</span><strong>33.3 ms</strong>
-            <div class="measure-track" aria-hidden="true"><span style="--portion: 33.3%"></span></div>
+            <div class="measure-track" aria-hidden="true"><span style="--portion: 22.2%"></span></div>
           </div>
           <div class="measure">
-            <span>Median heavy frame</span><strong>70.0 ms</strong>
-            <div class="measure-track" aria-hidden="true"><span style="--portion: 70%"></span></div>
+            <span>Median heavy frame</span><strong>86.8 ms</strong>
+            <div class="measure-track" aria-hidden="true"><span style="--portion: 57.9%"></span></div>
           </div>
           <div class="measure">
-            <span>95th percentile</span><strong>99.8 ms</strong>
-            <div class="measure-track" aria-hidden="true"><span style="--portion: 99.8%"></span></div>
+            <span>95th percentile</span><strong>131.5 ms</strong>
+            <div class="measure-track" aria-hidden="true"><span style="--portion: 87.7%"></span></div>
           </div>
         </div>
-        <figcaption>832 heavy frames from the packaged Windows executable. Lower frame time is better.</figcaption>
+        <figcaption>Lower frame times are better. A 30 FPS target allows about 33.3 ms per frame.</figcaption>
       </figure>
     </section>
 
@@ -165,7 +128,7 @@
         <div class="section-copy">
           <p class="eyebrow">Installation</p>
           <h2 id="setup-heading">Set up WinBox on Windows.</h2>
-          <p>Use Windows 11 x64 or an updated Windows 10 x64 installation, a Direct3D 12 GPU and driver that support Shader Model 6.6, and your own legally obtained files for a supported Xbox Series build. Hardware ray tracing requires DXR 1.1.</p>
+          <p>You need Windows 11 x64 or an updated Windows 10 x64 installation, an AVX2-capable CPU, a Direct3D 12 GPU and driver with Shader Model 6.6, and your own legally obtained files for a supported Xbox Series build. Hardware ray tracing requires DXR 1.1.</p>
         </div>
 
         <div class="setup-grid">

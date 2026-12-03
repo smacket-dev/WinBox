@@ -42,8 +42,7 @@ Converting them ahead of time from files is only a warm-up.
 | `xtask` | asset-policy check, git hooks |
 | `tests/fixtures/hle-probe` | a stand-in "title" (our own code) for loader tests |
 
-Everything except `winbox-game` is platform-level and can be tested with
-any Xbox Series title.
+Most crates implement shared Xbox interfaces. Build-specific hooks and workarounds support the executables listed in the build registry. The synthetic fixture exercises shared code, and [compatibility status](compatibility.md) describes what has been verified with an actual title.
 
 ## Import resolution
 

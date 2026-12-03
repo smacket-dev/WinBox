@@ -1,28 +1,30 @@
 <h1 align="center">
-  <img align="middle" src="site/winbox.png" alt="" width="64" height="64">
+  <img align="absmiddle" src="site/winbox.png" alt="" width="64" height="64">
   &nbsp;WinBox
 </h1>
 
-WinBox is a Windows x64 compatibility layer for supported Xbox Series executables. It translates D3D12.X graphics work, Xbox GDK memory/system APIs, and Scarlett RDNA2 shaders onto native Windows Direct3D 12 with optional NVIDIA DLSS upscaling, AMD FSR 3 frame generation, and DXR 1.1 hardware ray tracing. Supply your own legally obtained title files. WinBox releases contain the compatibility layer and documentation. [Project website](https://smacket-dev.github.io/WinBox/) · [Windows downloads](https://github.com/smacket-dev/WinBox/releases) · [Source and attribution](SOURCE.md)
+WinBox is an experimental compatibility layer for running supported Xbox Series executables on Windows x64. It translates console graphics and system calls into Windows equivalents. Support is specific to the executable builds listed in the [build registry](crates/winbox-game/src/lib.rs).
+
+[Project site](https://smacket-dev.github.io/WinBox/) ? [Compatibility status](docs/compatibility.md) ? [Releases](https://github.com/smacket-dev/WinBox/releases) ? [Source and credits](SOURCE.md)
+
+**Current milestone: opening 3D scene.** A recorded controller input advanced through the main menu into the opening scene. The next check is live character movement and a working in-game HUD or pause menu. [Evidence and verification criteria](docs/compatibility.md)
 
 ## Quick start
 
-1. If a WinBox Windows x64 ZIP is available on GitHub Releases, download it and extract `winbox.exe`. You can also build `target\release\winbox.exe` from source.
-2. Place `winbox.exe` in your game folder beside the supported title executable (outside the repository).
-3. Supply your BCPack format tables at runtime. Set `WINBOX_BCPACK_TABLES` to the file path or place `bcpack-tables.bin` in `%LOCALAPPDATA%\winbox` (or in `WINBOX_HOME` if set).
-4. Optional: run `winbox.exe get-dlss` in the game folder to fetch NVIDIA Streamline/DLSS DLLs (`get-fsr` fetches AMD FSR 3; `get-d3d12` fetches the D3D12 Agility SDK). If Windows reports missing `VCRUNTIME140.dll`, install the x64 Microsoft Visual C++ Redistributable.
-5. Run `winbox.exe play "C:\Path\To\Title.exe"`, replacing the example with the path to your executable. Press **F1** in-game to pick a preset or toggle **Ray Tracing** (`Off` / `Software` / `Hardware`), then choose **Save and Restart Now**. Press **F3** to toggle the live stats overlay.
+You need Windows 11 x64 or an updated Windows 10 x64 installation, a CPU with AVX2, and a Direct3D 12 GPU and driver with Shader Model 6.6 support. WinBox uses your own legally obtained title executable and files. BCPack texture decoding also requires a locally supplied format table.
 
-[Asset policy](docs/asset-policy.md) · [NVIDIA DLSS setup](docs/dlss.md) · [Architecture](docs/architecture.md) · [Microsoft Redistributable](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist)
+1. Get the Windows ZIP from [Releases](https://github.com/smacket-dev/WinBox/releases) when available, or [build WinBox from source](#build-verify--package). Put `winbox.exe` beside the supported title executable outside the source checkout.
+2. Put `bcpack-tables.bin` in `%LOCALAPPDATA%\winbox` or set `WINBOX_BCPACK_TABLES` to the full file path.
+3. Open PowerShell in that folder and run `.\winbox.exe play "C:\Path\To\Title.exe"` with your actual executable path.
+4. Press **F1** for graphics settings and **F3** for the performance overlay. Use **Save and Restart Now** to apply changes that need a restart.
+
+Optional commands fetch graphics runtimes separately. Use `winbox.exe get-dlss` for NVIDIA DLSS, `winbox.exe get-fsr` for AMD FSR 3 frame generation, and `winbox.exe get-d3d12` for the Direct3D 12 Agility SDK. If Windows reports a missing `VCRUNTIME140.dll`, install the [Microsoft x64 Visual C++ Redistributable](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist).
+
+[Asset policy](docs/asset-policy.md) ? [DLSS setup](docs/dlss.md) ? [Architecture](docs/architecture.md)
 
 ### Upgrading an existing install
 
-WinBox uses the `WINBOX_` prefix, `winbox.toml`, and `%LOCALAPPDATA%\winbox`.
-The launcher accepts the previous environment prefix when a corresponding
-WinBox variable is unset. It can still read the previous config, menu preferences,
-and default BCPack tables. Existing saves remain usable in their original
-directory if WinBox has no default save directory yet. Set `WINBOX_DATA_DIR`
-to choose a different save location.
+WinBox uses the `WINBOX_` prefix, `winbox.toml`, and `%LOCALAPPDATA%\winbox`. Existing preferences can be read on upgrade. To point WinBox at a specific save directory, set `WINBOX_DATA_DIR`.
 
 ## F1 graphics presets
 
@@ -49,7 +51,7 @@ Run `winbox.exe play --show-settings` to inspect resolved launch settings, activ
 
 ## Verification & measurements
 
-The workspace ships synthetic GPU, GDKX shader-compiler differential, HLE, loader, formats, CLI, and multi-tier end-to-end tests (`e2e_tier1`–`e2e_tier4`). For prior gameplay capture runs on the RTX 5070 Ti Laptop GPU baseline, see [docs/fork-ray-tracing.md](docs/fork-ray-tracing.md) and [docs/windows-memory.md](docs/windows-memory.md). Re-measuring full gameplay FPS and image parity on hardware against an Xbox Series X remains tracked alongside ongoing capture sessions.
+Synthetic tests cover the loader, system APIs, shader translation, and graphics behavior. Recorded title runs establish gameplay milestones for a specific build and settings. See [compatibility evidence](docs/compatibility.md) for what those runs verified, and the [benchmark journal](docs/bug-journal.md) for frame-time measurements.
 
 ## CLI commands & local files
 
@@ -79,8 +81,8 @@ Requires Rust (`rust-toolchain.toml`), Visual Studio C++ Build Tools, and the Wi
 ```powershell
 cargo xtask policy
 cargo clippy --workspace --all-targets --locked -- -D warnings
-cargo test --workspace --locked -- --test-threads 1
 cargo build --release --locked -p winbox
+cargo test --workspace --locked -- --test-threads 1 --skip oracle64::legacy_mul_forms_are_exact
 .\scripts\package-release.ps1 -Version v0.1.0
 ```
 

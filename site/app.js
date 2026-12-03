@@ -25,7 +25,7 @@ async function showWindowsDownload() {
     document.getElementById('release-label').textContent =
       current.release.tag_name + (current.release.prerelease ? ' · Prerelease' : ' · Stable') + ' · Windows x64';
   } catch {
-    // Keep the GitHub Releases link when release metadata is unavailable.
+    // Keep the build instructions link when no Windows release is available.
   }
 }
 

@@ -15,7 +15,7 @@ new interval when the tape's `.go` file appears. [XCL first-frame input clock](h
 
 The first-present mode and the default `.go`-triggered tape both reached the
 opening 3D scene and exited normally in 118-second Series X DXR runs.
-The first-present tape advanced from the menu without a `.go` file.
+The first-present tape sent one menu-selection input, then released it and remained idle. This confirms menu input and the transition into the opening scene. A separate run must demonstrate character movement and the title's HUD or pause menu to verify player control. [Compatibility milestones](compatibility.md)
 
 Pass `--set WINBOX_BENCH_CSV=<path>` to save timing and workload data. The
 `dropped` column counts direct draws and dispatches skipped by the renderer.

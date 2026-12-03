@@ -4450,6 +4450,19 @@ mod tests {
     use winbox_loader::Provenance;
     use winbox_pe::ImportSymbol;
 
+    #[test]
+    fn synthetic_device_ids_have_the_winbox_prefix_and_distinct_slots() {
+        for index in 0..DEVICES {
+            let device = Device::new(index);
+            let id = device.info.id;
+            assert_eq!(&id[..6], b"winbox");
+            assert_eq!(id[6..31], [0; 25]);
+            assert_eq!(id[31], index as u8 + 1);
+            assert_eq!(device.info.root_id, id);
+            assert!(is_device_id(&id));
+        }
+    }
+
     /// The eight entries after the table's first `old_len` (what it had
     /// before they were added) are there, are all different and answer like
     /// the table's unwritten ones: `E_NOTIMPL`, or 0 for a reading's.

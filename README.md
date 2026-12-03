@@ -1,6 +1,5 @@
-<h1 align="center">
-  <img align="absmiddle" src="site/winbox.png" alt="" width="64" height="64">
-  &nbsp;WinBox
+<h1>
+  <img src="docs/assets/winbox-banner.svg" alt="WinBox" width="100%">
 </h1>
 
 WinBox is an experimental compatibility layer for running supported Xbox Series executables on Windows x64. It translates console graphics and system calls into Windows equivalents. Support is specific to the executable builds listed in the [build registry](crates/winbox-game/src/lib.rs).

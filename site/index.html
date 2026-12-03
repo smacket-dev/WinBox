@@ -25,7 +25,10 @@
         <span>Win<span class="wordmark-accent">Box</span></span>
       </a>
       <nav aria-label="Primary">
-        <a href="#progress">Progress</a>
+        <a class="nav-progress" href="#progress">
+          <span>Progress <small>4/7</small><span class="sr-only"> checkpoints verified</span></span>
+          <progress class="compatibility-progress" value="4" max="7" aria-hidden="true"></progress>
+        </a>
         <a href="#status">Benchmarks</a>
         <a href="#hardware">Hardware</a>
         <a href="#quickstart">Setup</a>
@@ -138,17 +141,17 @@
       </div>
       <ul class="hardware-list">
         <li>
-          <h3>NVIDIA</h3>
+          <h3 class="hardware-vendor"><img class="hardware-logo" src="https://www.nvidia.com/favicon.ico" alt="" width="24" height="24" loading="lazy" referrerpolicy="no-referrer"> NVIDIA</h3>
           <span class="hardware-status hardware-supported"><span aria-hidden="true">✓</span> Supported</span>
           <p>WinBox <code>d35a424</code> rendered the opening 3D scene on the tested configuration using the Series S 540p preset. Series X Ray Tracing remains unverified.</p>
         </li>
         <li>
-          <h3>AMD</h3>
+          <h3 class="hardware-vendor"><img class="hardware-logo amd-logo" src="https://icons.getbootstrap.com/assets/icons/amd.svg" alt="" width="24" height="24" loading="lazy" referrerpolicy="no-referrer"> AMD</h3>
           <span class="hardware-status">Unverified</span>
           <p>Earlier diagnostic runs lack an identified WinBox build.</p>
         </li>
         <li>
-          <h3>Intel</h3>
+          <h3 class="hardware-vendor"><img class="hardware-logo" src="https://www.intel.com/etc.clientlibs/settings/wcm/designs/intel/default/resources/favicon-32x32.png" alt="" title="Intel logo © Intel Corporation" width="24" height="24" loading="lazy" referrerpolicy="no-referrer"> Intel</h3>
           <span class="hardware-status">Unverified</span>
         </li>
         <li>

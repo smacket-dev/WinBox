@@ -64,20 +64,24 @@ pub(crate) fn mode() -> Mode {
 
 pub(crate) fn on() -> bool {
     #[cfg(test)]
-    if FORCE.load(Ordering::Relaxed) {
+    if FORCE.get() {
         return true;
     }
     mode() != Mode::Off
 }
 
-/// Tests: the refreshes write into a window when one is open, whatever the
-/// environment says (the take, which reads [`mode`], stays as it says).
 #[cfg(test)]
-static FORCE: AtomicBool = AtomicBool::new(false);
+thread_local! {
+    /// Tests: the refreshes on this thread write into a window when one is
+    /// open, whatever the environment says (the take, which reads [`mode`],
+    /// stays as it says). The thread's own: the window is the process's, and
+    /// other tests' refreshes run alongside on their own threads.
+    static FORCE: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
 
 #[cfg(test)]
 pub(crate) fn force_on() {
-    FORCE.store(true, Ordering::Relaxed);
+    FORCE.set(true);
 }
 
 /// Bytes of a run a refresh gathers before it writes them into the window:
@@ -841,6 +845,30 @@ mod tests {
             used_records > used_fresh,
             "the records carry most: {used_records} vs {used_fresh}"
         );
+    }
+
+    /// A test's forced window is that test's: a refresh on another test's
+    /// thread (the shadow tests run alongside) writes nothing into it, or
+    /// the window's take finds bytes it never had room planned for.
+    #[test]
+    fn forced_window_is_the_forcing_threads_own() {
+        let _one = TEST_WINDOW.lock().unwrap_or_else(|e| e.into_inner());
+        force_on();
+        let mut window = vec![0u8; 4096];
+        // SAFETY: as above.
+        unsafe { open(window.as_mut_ptr() as usize, window.len(), 0) };
+        let other = std::thread::spawn(|| {
+            let cpu = vec![0u8; 4096];
+            let slot = Slot::default();
+            begin(&slot, cpu.as_ptr()).map(|em| em.finish()).is_some()
+        })
+        .join()
+        .unwrap();
+        let slot = Slot::default();
+        let mine = begin(&slot, window.as_ptr()).map(|em| em.finish()).is_some();
+        close();
+        assert!(!other, "another thread's refresh wrote into the window");
+        assert!(mine, "the forcing thread's refresh did not");
     }
 
     /// Records the window had no room for, written while another writer

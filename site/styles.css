@@ -272,15 +272,18 @@ h3 { font-size: 1.15rem; font-weight: 690; letter-spacing: -.018em; }
 }
 .progress-heading h2 { margin-top: .35rem; }
 .progress-score {
-  color: var(--muted);
-  font-size: .9375rem;
+  color: var(--lime);
+  font-size: clamp(1.25rem, 2.6vw, 1.85rem);
+  font-weight: 750;
   line-height: 1.25;
   font-variant-numeric: tabular-nums;
 }
-.progress-score strong {
-  margin-right: .25rem;
-  color: var(--lime);
-  font-size: clamp(1.25rem, 2.6vw, 1.85rem);
+.progress-count {
+  margin-top: .4rem;
+  color: var(--muted);
+  font-size: .8125rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 .compatibility-progress {
   display: block;

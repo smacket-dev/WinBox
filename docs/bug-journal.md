@@ -1,5 +1,22 @@
 # GPU residency bug journal
 
+## 2026-12-03, targeted Wave64 fallback preset study
+
+The experiment added `WINBOX_EXACT64=34992f2b65a789a5,7168dd781ca7efb9,71883e40620a567a` to the Series X Ray Tracing preset only. WinBox already contains its Wave64 fallback and exact-LDS translation path; this was a preset-selection test, not a port of XCL's broader [Wave64-on-Wave32 design](https://github.com/xcl-dev/xcl/blob/main/docs/wave64-on-wave32.md). Both current-main and candidate runtime logs translated all three shaders and created host pipelines, so the earlier offline refusal did not reproduce in this runtime comparison.
+
+Four 160-second replays used the same copied opening save, benchmark cache seed, first-present controller tape, and Series X Ray Tracing settings: native 2560x1440 rendering, DLSS Quality to 3840x2160, hardware DXR 1.1, 30 FPS cap, and frame generation off. The system was Windows 11 build 26300 with an NVIDIA GeForce RTX 5070 Ti Laptop GPU (12 GB VRAM, driver 621.24), Intel Core Ultra 9 275HX, and 32 GB RAM. FPS below is rendered FPS; generated frames were off. Heavy frames are at least 3,000 draws and exactly one title present.
+
+| Pair and run | Heavy frames | Rendered FPS | Median / p95 / p99 | Frames within 33.3 ms | Peak private / VRAM | Minimum commit headroom |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| First pair, current main | 6 | 0.20 | 6,324 / 10,287 / 10,287 ms | 0 | 26.1 / 9.5 GiB | 4,529 MiB |
+| First pair, candidate | 19 | 0.24 | 3,952 / 19,056 / 19,056 ms | 0 | 27.1 / 9.7 GiB | 4,205 MiB |
+| Reverse-order pair, candidate | 1,045 | 11.31 | 80.6 / 125.5 / 197.2 ms | 0 | 32.0 / 10.2 GiB | 245 MiB |
+| Reverse-order pair, current main | 1,053 | 11.56 | 77.2 / 131.2 / 252.8 ms | 0 | 30.8 / 10.3 GiB | 492 MiB |
+
+The first pair was too sparse for a performance conclusion. In the reverse-order pair, the candidate did not improve average rendered FPS or median frame time and left about 247 MiB less commit headroom; both runs remained far below 30 FPS and neither logged an OOM or device removal. The candidate's 90-second capture showed the opening room and HUD. The control capture showed a checkerboard patch on a wall, but the views were not camera-matched, so this is not evidence that the candidate fixes that artifact. Memory rose substantially during both runs and did not demonstrate a stable long-session plateau.
+
+No preset change was retained. Revisit the targeted list only with a matched visual capture and a memory-pressure improvement. The earlier experiment cited a VIceLayer commit for the list, but its source repository and license could not be independently verified; no external implementation was copied. Receipts remain outside the repository in `C:\Games\GTA VI\VIceLayer-bench` under `winbox-main-7825422-series-x-ab-{control,candidate}` and the `-repeat` run IDs. Baseline executable SHA-256 values were `EED64E2B9C74055BAE7785A4C09FD0D686F29EDB70A101E58CEA5A9A12E70312` and `CA218FADA330861533669BC92DEDEDE42195750AE4628C781B7CBF7E42FD2EA1`; candidate SHA-256 was `1E101B83C3D0A8D8796C32094B0D1F72CA6F117755497B95EBD3A83136E7109A`.
+
 ## 2026-12-02, indirect drop telemetry and full-resolution captures
 
 `crates/winbox-gpu/src/list.rs` missed two paths when counting skipped indirect executions: indirect mesh dispatches and `ExecuteIndirect` calls with an unknown command signature. `crates/winbox-gpu/src/host.rs` also logged all `left_out` drops as ray-tracing passes missing the structure builder, even when the pass used another disabled pipeline. Both counters and the log wording were fixed, `dropped_indirect` was added to the per-frame benchmark CSV, and `WINBOX_CAPTURE` now creates external output directories and supports `WINBOX_CAPTURE_FULL_RES=1` in diagnostics builds.

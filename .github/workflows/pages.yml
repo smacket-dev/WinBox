@@ -1,0 +1,46 @@
+name: Deploy GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v5
+        with:
+          ref: refs/heads/main
+      - name: Link to the deployed source revision
+        run: |
+          revision=$(git rev-parse HEAD)
+          repository_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          sed -i \
+            -e "s|$repository_url/blob/main/|$repository_url/blob/$revision/|g" \
+            -e "s|$repository_url/tree/main/site|$repository_url/tree/$revision/site|g" \
+            -e "s|>Site source</a>|>Site source (${revision:0:7})</a>|" \
+            site/index.html
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

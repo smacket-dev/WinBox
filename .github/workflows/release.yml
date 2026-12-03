@@ -1,0 +1,53 @@
+name: Windows release build
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - name: Validate release version
+        shell: pwsh
+        run: |
+          if ($env:GITHUB_REF_NAME -cnotmatch '^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-preview\.[1-9][0-9]*)?$') {
+            throw 'Use vMAJOR.MINOR.PATCH-preview.N or vMAJOR.MINOR.PATCH.'
+          }
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Verify annotated tag
+        shell: pwsh
+        run: |
+          $ref = "refs/tags/$env:GITHUB_REF_NAME"
+          git fetch --no-tags origin "+${ref}:${ref}"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ((git cat-file -t $ref) -ne 'tag' -or (git rev-parse "${ref}^{commit}") -ne (git rev-parse HEAD)) {
+            throw "Expected an annotated tag for the built commit at $ref"
+          }
+      - run: rustup toolchain install
+      - run: cargo xtask policy
+      - run: cargo test --release --locked -p winbox --bin winbox play::tests
+      - run: cargo build --release --locked -p winbox
+      - name: Smoke test the executable
+        run: .\target\release\winbox.exe --version
+      - name: Package Windows x64
+        shell: powershell
+        run: .\scripts\package-release.ps1 -Version $env:GITHUB_REF_NAME
+      - name: Save Windows release assets
+        uses: actions/upload-artifact@v7
+        with:
+          name: WinBox-${{ github.ref_name }}-windows-x64
+          path: |
+            target/dist/WinBox-${{ github.ref_name }}-windows-x64.zip
+            target/dist/SHA256SUMS.txt
+          if-no-files-found: error
+          compression-level: 0

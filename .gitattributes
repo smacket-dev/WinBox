@@ -1,0 +1,6 @@
+# Source is text. The project icon is a binary resource.
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+site/winbox.ico binary
+site/winbox.png binary

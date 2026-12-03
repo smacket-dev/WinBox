@@ -1,6 +1,6 @@
 # Compatibility status
 
-The historical project replays reached the **opening 3D scene** for one supported Xbox Series executable. Four of the seven milestones below have been observed in those runs. The hardware table records the checkpoint reached by each identified WinBox build.
+The latest verified milestone is the **opening 3D scene** for one supported Xbox Series executable. WinBox `d35a424` reached that checkpoint with the Series S 540p preset. The hardware table records the checkpoint and configuration for each tested build.
 
 ## Hardware compatibility
 
@@ -10,7 +10,7 @@ A hardware result applies to the tested WinBox executable, GPU, OS, driver, grap
 
 | GPU brand or requirement | Status | Evidence |
 | --- | --- | --- |
-| NVIDIA | Partial test | WinBox `d35a424` presented startup frames on the tested configuration. Opening-scene rendering remains unverified with the Series X Ray Tracing preset. See [build verification](#winbox-build-verification). |
+| NVIDIA | ✅ Supported | WinBox `d35a424` rendered the opening 3D scene with Series S 540p on the tested configuration. Opening-scene rendering remains unverified with Series X Ray Tracing. See [build verification](#winbox-build-verification). |
 | AMD | ◯ Unverified | [Historical diagnostic runs](findings.md#what-was-learned-on-the-rx-7900-xtx-2026-11-23-to-2026-11-25) list no traceable WinBox build. A WinBox title run is still needed. |
 | Intel | ◯ Unverified | A WinBox title run is still needed. |
 | Hardware below minimum requirements | ❌ Unsupported | WinBox requires an x64 CPU with AVX2 and a GPU and driver with Direct3D 12, Shader Model 6.6, and directly indexed descriptor heaps. Hardware ray tracing also requires DXR 1.1. |
@@ -19,9 +19,11 @@ A hardware result applies to the tested WinBox executable, GPU, OS, driver, grap
 
 The clean `dae3875` Windows release executable (`cargo build --release --locked -p winbox`) started the registered Xbox Series master title on the RTX 5070 Ti Laptop GPU with Windows 11 build 26300 and NVIDIA driver 621.24. It aborted before the first frame when GameInput copied a six-byte device prefix into a seven-byte slice. Executable SHA-256 `fd9a843a27c973b910158ec386133ad503237625fc6c071e417dc21d7acabf4d`.
 
-The rebuilt WinBox `d35a424` used the registered Xbox Series master, Windows 11 build 26300, the system Direct3D 12 runtime, and NVIDIA driver 621.24 on an RTX 5070 Ti Laptop GPU (12 GB), Core Ultra 9 275HX, and 32 GB RAM. It started from a copied opening save with Series X Ray Tracing, native 1440p rendered to 4K via DLSS Quality, hardware DXR 1.1, and frame generation off. The first-present controller tape sent one menu selection. Executable SHA-256 `d264d323ca31593f6149e60dc9133d26500270d850e25caf773420a972235fd5`.
+The Series X Ray Tracing tests of WinBox `d35a424` used the registered Xbox Series master, Windows 11 build 26300, the system Direct3D 12 runtime, and NVIDIA driver 621.24 on an RTX 5070 Ti Laptop GPU (12 GB), Core Ultra 9 275HX, and 32 GB RAM. It started from a copied opening save with Series X Ray Tracing, native 1440p rendered to 4K via DLSS Quality, hardware DXR 1.1, and frame generation off. The first-present controller tape sent one menu selection. Executable SHA-256 `d264d323ca31593f6149e60dc9133d26500270d850e25caf773420a972235fd5`.
 
 Both runs logged first presentation and DXR 1.1 initialization. The cold run also captured visible startup artwork. The first started with an empty shader cache. The retry reused only the cache produced by the same WinBox binary and restored the opening save. Captures after the transition showed a black picture in both runs, while frame telemetry recorded 3D draws. The harness stopped the processes after the 160-second and 150-second timeouts and their shutdown grace periods.
+
+The Series S 540p replay used the same `d35a424` executable, title, system, and driver. It restored the opening save and reused the shader cache from the earlier run of that executable. The resolved settings were 540p rendering, 1920×1080 output via DLSS Performance, ray tracing off, and frame generation off. A window capture about 126 seconds after launch showed the opening 3D scene, including the waterfront house. The harness stopped the process after the 175-second timeout and shutdown grace period. In-game control and sustained 30 FPS remain unverified.
 
 ## Milestones
 

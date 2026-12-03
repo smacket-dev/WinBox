@@ -7,7 +7,7 @@ WinBox is an experimental compatibility layer for running supported Xbox Series 
 
 [Project site](https://smacket-dev.github.io/WinBox/) ? [Compatibility status](docs/compatibility.md) ? [Releases](https://github.com/smacket-dev/WinBox/releases) ? [Source and credits](SOURCE.md)
 
-**Historical replay milestone: opening 3D scene.** A recorded controller input advanced through the main menu into the opening scene. The next check is live character movement and a working in-game HUD or pause menu. [Evidence and verification criteria](docs/compatibility.md)
+**Verified replay milestone: opening 3D scene.** WinBox `d35a424` advanced from the main menu into the opening scene using the Series S 540p preset. The next check is live character movement and a working in-game HUD or pause menu. [Evidence and verification criteria](docs/compatibility.md)
 
 > **WinBox does not endorse or participate in piracy.** Use files from a legally acquired copy of a game that you are authorized to use. This repository and its official releases provide WinBox and its documentation. The project does not host game files or link to unauthorized copies. [Asset policy](docs/asset-policy.md)
 
@@ -15,7 +15,7 @@ WinBox is an experimental compatibility layer for running supported Xbox Series 
 
 The tested configuration uses Windows 11 x64. WinBox requires an x64 CPU with AVX2 and a Direct3D 12 GPU and driver that support Shader Model 6.6 and directly indexed descriptor heaps. Hardware below these minimums is unsupported. Hardware ray tracing also requires DXR 1.1. Gameplay on Windows 10 still needs verification on a WinBox build. WinBox uses your own legally obtained title executable and files. BCPack texture decoding also requires a locally supplied format table.
 
-**GPU compatibility:** WinBox `d35a424` displayed startup frames on the tested NVIDIA configuration. Opening-scene rendering with Series X Ray Tracing remains unverified. AMD and Intel still need verified WinBox gameplay results. [Builds, settings, and results](docs/compatibility.md#hardware-compatibility)
+**GPU compatibility:** WinBox `d35a424` rendered the opening 3D scene on the tested NVIDIA configuration using the Series S 540p preset. Opening-scene rendering with Series X Ray Tracing remains unverified. AMD and Intel still need verified WinBox gameplay results. [Builds, settings, and results](docs/compatibility.md#hardware-compatibility)
 
 1. Get the Windows ZIP from [Releases](https://github.com/smacket-dev/WinBox/releases) when available, or [build WinBox from source](#build-verify--package). Put `winbox.exe` beside the supported title executable outside the source checkout.
 2. Put `bcpack-tables.bin` in `%LOCALAPPDATA%\winbox` or set `WINBOX_BCPACK_TABLES` to the full file path.

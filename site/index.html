@@ -79,7 +79,7 @@
 
         <progress class="compatibility-progress" value="4" max="7" aria-label="Compatibility checkpoints" aria-valuetext="4 of 7 checkpoints verified" aria-describedby="progress-evidence">4 of 7</progress>
         <p class="progress-count">4 of 7 verified</p>
-        <p id="progress-evidence">These are observed checkpoints for one supported executable build. The menu-to-scene replay also verified startup, the first frame, and menu input.</p>
+        <p id="progress-evidence">A historical replay verified these four checkpoints for one Xbox Series executable build. See the hardware section for results tied to specific WinBox executables.</p>
         <ol class="milestones" aria-label="Compatibility milestones">
           <li><strong>Title starts</strong><p>Loads the executable and starts title code.</p><span class="milestone-status verified">Verified</span></li>
           <li><strong>First frame presents</strong><p>The first presentation starts the replay clock.</p><span class="milestone-status verified">Verified</span></li>
@@ -100,7 +100,7 @@
       <div class="section-copy">
         <p class="eyebrow">Benchmarks</p>
         <h2 id="status-heading">Opening replay performance</h2>
-        <p>This 118-second replay used native 1440p, DLSS Quality to 4K, and hardware ray tracing. It showed incorrect dark surfaces and frame times above the 30 FPS budget. Longer sessions still need verification.</p>
+        <p>This historical 118-second replay used source revision <code>d227bf3</code>, native 1440p, DLSS Quality to 4K, and hardware ray tracing. It showed incorrect dark surfaces and frame times above the 30 FPS budget. See the hardware results for tests of WinBox builds.</p>
         <dl class="benchmark-system" aria-label="Benchmark system">
           <div><dt>GPU</dt><dd>NVIDIA GeForce RTX 5070 Ti Laptop GPU</dd></div>
           <div><dt>VRAM</dt><dd>12 GB</dd></div>
@@ -134,28 +134,28 @@
     <section class="shell hardware-section" id="hardware" aria-labelledby="hardware-heading">
       <div class="section-copy">
         <h2 id="hardware-heading">Hardware compatibility</h2>
-        <p>WinBox requires an x64 CPU with AVX2 and a Direct3D 12 GPU and driver with Shader Model 6.6. Hardware ray tracing also requires DXR 1.1.</p>
+        <p>Hardware results come from title runs on identified WinBox builds. WinBox requires an x64 CPU with AVX2 and Direct3D 12 with Shader Model 6.6 and directly indexed descriptor heaps. Hardware ray tracing also requires DXR 1.1.</p>
       </div>
       <ul class="hardware-list">
         <li>
           <h3>NVIDIA GeForce RTX 5070 Ti Laptop GPU</h3>
-          <span class="hardware-status hardware-supported"><span aria-hidden="true">✓</span> Supported</span>
-          <p>Verified through the opening 3D scene. This is the GPU used in the benchmark above.</p>
+          <span class="hardware-status">Partial test</span>
+          <p>WinBox <code>d35a424</code> showed startup frames on Windows 11 with NVIDIA driver 621.24. Opening-scene rendering with the Series X Ray Tracing preset remains unverified.</p>
         </li>
         <li>
           <h3>AMD Radeon RX 7900 XTX</h3>
-          <span class="hardware-status hardware-supported"><span aria-hidden="true">✓</span> Tested</span>
-          <p>Gameplay recorded on an earlier build. <a href="https://github.com/smacket-dev/WinBox/blob/main/docs/findings.md">Test notes</a></p>
+          <span class="hardware-status">Unverified</span>
+          <p>Earlier diagnostic runs lack an identified WinBox build.</p>
         </li>
         <li>
           <h3>Intel Arc B580</h3>
           <span class="hardware-status">Unverified</span>
-          <p>A mesh-shader workaround is in place. Gameplay still needs verification on the current build.</p>
+          <p>A WinBox gameplay test is still needed.</p>
         </li>
         <li>
           <h3>Hardware below minimum requirements</h3>
           <span class="hardware-status hardware-unsupported"><span aria-hidden="true">×</span> Unsupported</span>
-          <p>GPUs without Shader Model 6.6 and CPUs without AVX2 cannot run WinBox.</p>
+          <p>GPUs that lack the required Direct3D 12 features and CPUs without AVX2 cannot run WinBox.</p>
         </li>
       </ul>
       <a class="text-link" href="https://github.com/smacket-dev/WinBox/blob/main/docs/compatibility.md#hardware-compatibility">Hardware requirements and test evidence</a>
@@ -166,7 +166,7 @@
         <div class="section-copy">
           <p class="eyebrow">Installation</p>
           <h2 id="setup-heading">Set up WinBox on Windows.</h2>
-          <p>You need Windows 11 x64 or an updated Windows 10 x64 installation, an AVX2-capable CPU, a Direct3D 12 GPU and driver with Shader Model 6.6, and your own legally obtained files for a supported Xbox Series build. Hardware ray tracing requires DXR 1.1.</p>
+          <p>The tested configuration uses Windows 11 x64. Gameplay on Windows 10 still needs verification on a WinBox build. Check the <a href="#hardware">hardware requirements and test results</a> before launch.</p>
         </div>
 
         <aside class="report disclaimer" aria-labelledby="disclaimer-heading">
@@ -295,7 +295,7 @@ cargo build --release --locked -p winbox</code></pre>
       <aside class="report">
         <div>
           <h3>Report a compatibility issue</h3>
-          <p>Include the release tag, GPU model and driver, VRAM, CPU model, RAM, resolved profile from <code>play --show-settings</code>, and the relevant log excerpt from <code>%LOCALAPPDATA%\winbox\logs</code>.</p>
+          <p>Include the WinBox release tag or source revision, Windows build, GPU and driver, last checkpoint reached, resolved profile from <code>play --show-settings</code>, and the relevant log excerpt from <code>%LOCALAPPDATA%\winbox\logs</code>.</p>
         </div>
         <a class="button secondary" href="https://github.com/smacket-dev/WinBox/issues">GitHub Issues</a>
       </aside>

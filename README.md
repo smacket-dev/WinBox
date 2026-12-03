@@ -7,15 +7,15 @@ WinBox is an experimental compatibility layer for running supported Xbox Series 
 
 [Project site](https://smacket-dev.github.io/WinBox/) ? [Compatibility status](docs/compatibility.md) ? [Releases](https://github.com/smacket-dev/WinBox/releases) ? [Source and credits](SOURCE.md)
 
-**Current milestone: opening 3D scene.** A recorded controller input advanced through the main menu into the opening scene. The next check is live character movement and a working in-game HUD or pause menu. [Evidence and verification criteria](docs/compatibility.md)
+**Historical replay milestone: opening 3D scene.** A recorded controller input advanced through the main menu into the opening scene. The next check is live character movement and a working in-game HUD or pause menu. [Evidence and verification criteria](docs/compatibility.md)
 
 > **WinBox does not endorse or participate in piracy.** Use files from a legally acquired copy of a game that you are authorized to use. This repository and its official releases provide WinBox and its documentation. The project does not host game files or link to unauthorized copies. [Asset policy](docs/asset-policy.md)
 
 ## Quick start
 
-You need Windows 11 x64 or an updated Windows 10 x64 installation, a CPU with AVX2, and a Direct3D 12 GPU and driver with Shader Model 6.6 support. WinBox uses your own legally obtained title executable and files. BCPack texture decoding also requires a locally supplied format table.
+The tested configuration uses Windows 11 x64. WinBox requires an x64 CPU with AVX2 and a Direct3D 12 GPU and driver that support Shader Model 6.6 and directly indexed descriptor heaps. Gameplay on Windows 10 still needs verification on a WinBox build. WinBox uses your own legally obtained title executable and files. BCPack texture decoding also requires a locally supplied format table.
 
-**GPU compatibility:** ✅ NVIDIA RTX 5070 Ti Laptop GPU, verified through the opening scene. ✅ AMD Radeon RX 7900 XTX, tested on an earlier build. ◯ Intel Arc B580, current gameplay unverified. ❌ GPUs without Shader Model 6.6, unsupported. [Hardware requirements and test evidence](docs/compatibility.md#hardware-compatibility)
+**GPU compatibility:** WinBox `d35a424` displayed startup frames on the RTX 5070 Ti Laptop GPU. The opening scene with Series X Ray Tracing, the Radeon RX 7900 XTX, and the Intel Arc B580 still need verification. [Builds, settings, and results](docs/compatibility.md#hardware-compatibility)
 
 1. Get the Windows ZIP from [Releases](https://github.com/smacket-dev/WinBox/releases) when available, or [build WinBox from source](#build-verify--package). Put `winbox.exe` beside the supported title executable outside the source checkout.
 2. Put `bcpack-tables.bin` in `%LOCALAPPDATA%\winbox` or set `WINBOX_BCPACK_TABLES` to the full file path.
@@ -57,7 +57,7 @@ Run `winbox.exe play --show-settings` to inspect resolved launch settings, activ
 
 Synthetic tests cover the loader, system APIs, shader translation, and graphics behavior. Recorded title runs establish gameplay milestones for a specific build and settings. See [compatibility evidence](docs/compatibility.md) for what those runs verified, and the [benchmark journal](docs/bug-journal.md) for frame-time measurements.
 
-The opening replay benchmark used an **NVIDIA GeForce RTX 5070 Ti Laptop GPU**, **12 GB VRAM**, an **Intel Core Ultra 9 275HX**, and **32 GB RAM**. [Benchmark settings and results](docs/bug-journal.md#2026-12-02-trunk-baseline-and-runtime-bcpack-tables)
+The historical opening replay benchmark (`d227bf3`) used an **NVIDIA GeForce RTX 5070 Ti Laptop GPU**, **12 GB VRAM**, an **Intel Core Ultra 9 275HX**, and **32 GB RAM**. [Benchmark settings and results](docs/bug-journal.md#2026-12-02-trunk-baseline-and-runtime-bcpack-tables)
 
 ## CLI commands & local files
 

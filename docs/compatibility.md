@@ -1,18 +1,28 @@
 # Compatibility status
 
-The latest verified milestone is **opening 3D scene** for one supported Xbox Series executable build. Four of the seven milestones below are verified for that build. The count measures observed checkpoints. Performance, rendering accuracy, stability, and support for other builds have their own evidence.
+The historical project replays reached the **opening 3D scene** for one supported Xbox Series executable. Four of the seven milestones below have been observed in those runs. The hardware table records the checkpoint reached by each identified WinBox build.
 
 ## Hardware compatibility
 
-WinBox requires an x64 CPU with AVX2 and a Direct3D 12 GPU and driver with Shader Model 6.6. The hardware ray-tracing presets require DXR 1.1. GPU compatibility is tracked by model, driver, and observed milestone.
+WinBox requires an x64 CPU with AVX2 and a Direct3D 12 GPU and driver with Shader Model 6.6 and directly indexed descriptor heaps. The hardware ray-tracing presets require DXR 1.1.
+
+A hardware result applies to the tested WinBox executable, GPU, OS, driver, graphics settings, and observed checkpoint. Use a title run on that build to substantiate any gameplay claim. Upstream results, feature probes, synthetic tests, and code workarounds can guide what to test next.
 
 | Hardware | Status | Evidence |
 | --- | --- | --- |
-| NVIDIA GeForce RTX 5070 Ti Laptop GPU | ✅ Supported | Verified through the opening 3D scene on the benchmark system below. |
-| AMD Radeon RX 7900 XTX | ✅ Tested | [Earlier gameplay runs](findings.md#what-was-learned-on-the-rx-7900-xtx-2026-11-23-to-2026-11-25) reached the prologue and first boat mission. |
-| Intel Arc B580 | ◯ Unverified | WinBox includes an [Intel mesh-shader workaround](../crates/winbox-gpu/src/mesh_rest.rs). Current-build gameplay needs verification. |
-| GPUs without Shader Model 6.6 | ❌ Unsupported | WinBox needs Shader Model 6.6 to run translated graphics shaders. |
+| NVIDIA GeForce RTX 5070 Ti Laptop GPU | Partial test | WinBox `d35a424` presented startup frames on Windows 11 build 26300 with NVIDIA driver 621.24. Opening-scene rendering remains unverified with the Series X Ray Tracing preset. See [build verification](#winbox-build-verification). |
+| AMD Radeon RX 7900 XTX | ◯ Unverified | [Historical diagnostic runs](findings.md#what-was-learned-on-the-rx-7900-xtx-2026-11-23-to-2026-11-25) list no traceable WinBox build. A WinBox title run is still needed. |
+| Intel Arc B580 | ◯ Unverified | A WinBox title run is still needed. |
+| GPUs below the graphics requirements | ❌ Unsupported | WinBox needs Shader Model 6.6 and directly indexed descriptor heaps to run translated graphics shaders. |
 | CPUs without AVX2 | ❌ Unsupported | The x64 host CPU must support AVX2. |
+
+### WinBox build verification
+
+The clean `dae3875` Windows release executable (`cargo build --release --locked -p winbox`) started the registered Xbox Series master title on the RTX 5070 Ti Laptop GPU with Windows 11 build 26300 and NVIDIA driver 621.24. It aborted before the first frame when GameInput copied a six-byte device prefix into a seven-byte slice. Executable SHA-256 `fd9a843a27c973b910158ec386133ad503237625fc6c071e417dc21d7acabf4d`.
+
+The rebuilt WinBox `d35a424` used the registered Xbox Series master, Windows 11 build 26300, the system Direct3D 12 runtime, and NVIDIA driver 621.24 on an RTX 5070 Ti Laptop GPU (12 GB), Core Ultra 9 275HX, and 32 GB RAM. It started from a copied opening save with Series X Ray Tracing, native 1440p rendered to 4K via DLSS Quality, hardware DXR 1.1, and frame generation off. The first-present controller tape sent one menu selection. Executable SHA-256 `d264d323ca31593f6149e60dc9133d26500270d850e25caf773420a972235fd5`.
+
+Both runs logged first presentation and DXR 1.1 initialization. The cold run also captured visible startup artwork. The first started with an empty shader cache. The retry reused only the cache produced by the same WinBox binary and restored the opening save. Captures after the transition showed a black picture in both runs, while frame telemetry recorded 3D draws. The harness stopped the processes after the 160-second and 150-second timeouts and their shutdown grace periods.
 
 ## Milestones
 
@@ -30,7 +40,7 @@ The [controller replay notes](replay.md#timing-a-controller-replay) describe the
 
 ## Quality and performance
 
-**Opening replay benchmark system**
+**Historical opening replay benchmark system (`d227bf3`)**
 
 | GPU | VRAM | CPU | RAM |
 | --- | --- | --- | --- |
@@ -38,11 +48,11 @@ The [controller replay notes](replay.md#timing-a-controller-replay) describe the
 
 | Area | Current evidence |
 | --- | --- |
-| Frame timing | The 118-second opening replay at native 1440p, 4K DLSS Quality, and hardware ray tracing averaged **10.8 FPS** across 671 heavy frames, with a median frame time of **86.8 ms** and a 95th percentile of **131.5 ms**. Sustained 30 FPS needs frames near **33.3 ms**. |
+| Frame timing | The historical 118-second opening replay at native 1440p, 4K DLSS Quality, and hardware ray tracing averaged **10.8 FPS** across 671 heavy frames, with a median frame time of **86.8 ms** and a 95th percentile of **131.5 ms**. Sustained 30 FPS needs frames near **33.3 ms**. |
 | Rendering | The opening scene is visible. Incorrect dark surfaces were reproduced, and a matched console visual comparison remains open. |
 | Stability | Short matched opening runs completed without device removal or out-of-memory errors. Longer sessions are still unverified. |
 | Build coverage | Evidence covers one supported executable build. Synthetic tests exercise shared APIs and do not establish another title's compatibility. |
 
 [Benchmark setup and full measurements](bug-journal.md#2026-12-02-trunk-baseline-and-runtime-bcpack-tables)
 
-When reporting a result, include the WinBox revision, executable build identity, GPU model and driver, VRAM, CPU model, RAM, render and output resolutions, preset, and what input or checkpoint was observed. Report the same test conditions when comparing revisions.
+When reporting a result, record the WinBox release tag or exact source revision, WinBox executable SHA-256, title build identity, OS build, graphics runtime, GPU model and driver, VRAM, CPU model, RAM, and resolved settings. Include the test duration, input, last observed checkpoint, rendering or stability issues, and a supporting log or replay. Report the same test conditions when comparing revisions.

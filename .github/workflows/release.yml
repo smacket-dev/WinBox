@@ -3,36 +3,47 @@ name: Windows release build
 on:
   push:
     tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing annotated release tag to rebuild
+        required: true
+        type: string
 
 permissions:
   contents: read
 
 concurrency:
-  group: release-${{ github.ref }}
+  group: release-${{ inputs.tag || github.ref_name }}
 
 jobs:
   windows:
     runs-on: windows-latest
     timeout-minutes: 45
+    env:
+      WINBOX_RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
     steps:
       - name: Validate release version
         shell: pwsh
         run: |
-          if ($env:GITHUB_REF_NAME -cnotmatch '^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-preview\.[1-9][0-9]*)?$') {
+          if ($env:WINBOX_RELEASE_TAG -cnotmatch '^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-preview\.[1-9][0-9]*)?$') {
             throw 'Use vMAJOR.MINOR.PATCH-preview.N or vMAJOR.MINOR.PATCH.'
           }
       - uses: actions/checkout@v5
         with:
+          ref: refs/tags/${{ env.WINBOX_RELEASE_TAG }}
           fetch-depth: 0
       - name: Verify annotated tag
         shell: pwsh
         run: |
-          $ref = "refs/tags/$env:GITHUB_REF_NAME"
+          $ref = "refs/tags/$env:WINBOX_RELEASE_TAG"
           git fetch --no-tags origin "+${ref}:${ref}"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           if ((git cat-file -t $ref) -ne 'tag' -or (git rev-parse "${ref}^{commit}") -ne (git rev-parse HEAD)) {
             throw "Expected an annotated tag for the built commit at $ref"
           }
+          git merge-base --is-ancestor HEAD origin/main
+          if ($LASTEXITCODE -ne 0) { throw "The release tag must point to a commit on main." }
       - run: rustup toolchain install
       - run: cargo xtask policy
       - run: cargo test --release --locked -p winbox --bin winbox play::tests
@@ -41,13 +52,13 @@ jobs:
         run: .\target\release\winbox.exe --version
       - name: Package Windows x64
         shell: powershell
-        run: .\scripts\package-release.ps1 -Version $env:GITHUB_REF_NAME
+        run: .\scripts\package-release.ps1 -Version $env:WINBOX_RELEASE_TAG
       - name: Save Windows release assets
         uses: actions/upload-artifact@v7
         with:
-          name: WinBox-${{ github.ref_name }}-windows-x64
+          name: WinBox-${{ env.WINBOX_RELEASE_TAG }}-windows-x64
           path: |
-            target/dist/WinBox-${{ github.ref_name }}-windows-x64.zip
+            target/dist/WinBox-${{ env.WINBOX_RELEASE_TAG }}-windows-x64.zip
             target/dist/SHA256SUMS.txt
           if-no-files-found: error
           compression-level: 0

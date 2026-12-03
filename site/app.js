@@ -97,9 +97,9 @@ function drawPipeline() {
     path(coordinates.map(([u, v]) => point(u, v, elevation)), color);
   }
 
-  function node(u, v, elevation, color) {
+  function node(position, color) {
     ctx.beginPath();
-    ctx.arc(...point(u, v, elevation), 3, 0, Math.PI * 2);
+    ctx.arc(...position, 3, 0, Math.PI * 2);
     ctx.fillStyle = color;
     ctx.fill();
   }
@@ -149,21 +149,24 @@ function drawPipeline() {
     const u = 83 + offset * 14;
     trace([[u, 51], [u, 35], [u - 14, 20], [u - 14, 12]], top, '#8bdcfd');
     trace([[u, 116], [u, 131], [u + 12, 144], [u + 33, 144]], top, '#76a4df');
-    node(u - 14, 12, top, lime);
-    node(u + 33, 144, top, blue);
+    node(point(u - 14, 12, top), lime);
+    node(point(u + 33, 144, top), blue);
   }
   for (let offset = 0; offset < 4; offset++) {
     const v = 62 + offset * 13;
     trace([[64, v], [46, v], [28, v + 12], [11, v + 12]], top, '#8bdcfd');
     trace([[158, v], [183, v], [195, v - 11], [212, v - 11]], top, '#80b4e9');
-    node(11, v + 12, top, blue);
-    node(212, v - 11, top, blue);
+    node(point(11, v + 12, top), blue);
+    node(point(212, v - 11, top), blue);
   }
 
-  path([[124, 55], [196, 55], [268, 93]], '#c8f66ca0');
-  node(6, 28, top, lime);
-  path([[493, 337], [460, 337], [428, 307]], '#6bdcffa0');
-  node(208, 55, base, blue);
+  const inputTrace = [[124, 55], [196, 55], [268, 93]];
+  path(inputTrace, '#c8f66ca0');
+  node(inputTrace.at(-1), lime);
+
+  const outputTrace = [[493, 337], [460, 337], [428, 307]];
+  path(outputTrace, '#6bdcffa0');
+  node(outputTrace.at(-1), blue);
 }
 
 drawPipeline();

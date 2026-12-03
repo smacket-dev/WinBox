@@ -5754,9 +5754,14 @@ pub fn title_memory_freed(at: usize, len: usize) {
     } else {
         0
     };
+    let wc_len = if len != 0 {
+        len
+    } else {
+        freed_end.saturating_sub(at)
+    };
     #[cfg(feature = "diagnostics")]
     crate::backing::freed(at, len);
-    crate::shadow::write_combined_freed(at, len);
+    crate::shadow::write_combined_freed(at, wc_len);
     crate::shadow::protection_freed(at, len);
     crate::shadow::gpu_readonly_freed(at, ro_len);
     // What is in place there (`crate::inplace`) is let go as well: the

@@ -1,5 +1,13 @@
 # GPU residency bug journal
 
+## 2026-12-04, zero-length write-combined range cleanup
+
+`title_memory_freed(base, 0)` already resolves the allocation end for cleanup, but the write-combined registry received the original zero length. Its zero-length path removes only a range starting exactly at `base`, leaving interior or split ranges registered after the reservation is released. Mandy PR #2795 by `@hardly-relevant` (commit `f85d1790a7d625ee79370d6a560b8eb2e67564ee`, GPL-3.0) addresses this cleanup gap. WinBox now passes the resolved freed extent to the write-combined cleanup; it does not enable Mandy's optional write-back behavior.
+
+The existing Windows zero-length release test now registers an interior range, a split-tail range, and an unrelated reservation. It failed before the fix because the interior write-combined range remained registered, and passes after the fix with both released ranges cleared and the unrelated reservation preserved. Verified with `cargo test --locked -p winbox-gpu --lib zero_length_release_clears_readonly_and_write_combined_ranges_inside_reservation`.
+
+The release build (`71B05DA13A6DD55607B4E7E2F15D20344BA9F620902A585A5949A57B382E612C`) also completed an isolated 160-second Series X Ray Tracing replay with the same system and settings as the [matched memory comparison](windows-memory.md#december-3-matched-series-x-ray-tracing-comparison). In the 80-160 second window, 1,087 rendered samples averaged 13.59 FPS (p50/p95/p99 66.1/111.5/179.7 ms); one met the 33.3 ms budget, six exceeded 250 ms, and none exceeded one second. Peak process-private memory was 32,970 MiB, peak dedicated VRAM was 10,453 MiB, and minimum commit headroom was 374 MiB. The log had no out-of-memory or device-removal errors. The harness stopped the process after its shutdown grace period, so this is a gameplay smoke check, not evidence of 30 FPS or a long-session memory plateau. Receipt: `C:\Games\GTA VI\VIceLayer-bench\winbox-wc-cleanup-release-smoke-20261204`.
+
 ## 2026-12-03, targeted Wave64 fallback preset study
 
 The experiment added `WINBOX_EXACT64=34992f2b65a789a5,7168dd781ca7efb9,71883e40620a567a` to the Series X Ray Tracing preset only. WinBox already contains its Wave64 fallback and exact-LDS translation path; this was a preset-selection test, not a port of XCL's broader [Wave64-on-Wave32 design](https://github.com/xcl-dev/xcl/blob/main/docs/wave64-on-wave32.md). Both current-main and candidate runtime logs translated all three shaders and created host pipelines, so the earlier offline refusal did not reproduce in this runtime comparison.

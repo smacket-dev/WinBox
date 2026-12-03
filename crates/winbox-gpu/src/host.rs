@@ -1084,18 +1084,27 @@ pub(crate) fn retire<T: 'static>(object: T) {
 
 /// [`retire`] for a resource.
 pub(crate) fn retire_resource(object: ID3D12Resource) {
+    retire_resources(std::iter::once(object));
+}
+
+/// Retires a batch of resources against the same submission under one shard lock.
+pub(crate) fn retire_resources(objects: impl ExactSizeIterator<Item = ID3D12Resource>) {
+    let count = objects.len() as u64;
+    if count == 0 {
+        return;
+    }
     let queued = crate::queue::queued();
     let started = STARTED.load(Ordering::Acquire) + queued;
     if bury_lag() == 0 && started <= FINISHED.load(Ordering::Acquire) {
-        RETIREMENTS[0].fetch_add(1, Ordering::Relaxed);
-        drop(object);
+        RETIREMENTS[0].fetch_add(count, Ordering::Relaxed);
+        drop(objects);
         return;
     }
-    RETIREMENTS[1].fetch_add(1, Ordering::Relaxed);
+    RETIREMENTS[1].fetch_add(count, Ordering::Relaxed);
     retired_shard()
         .lock()
         .unwrap_or_else(|e| e.into_inner())
-        .push_back((started, Retired::Resource(object)));
+        .extend(objects.map(|object| (started, Retired::Resource(object))));
 }
 
 /// How many submissions later than it could (the last one that may use it

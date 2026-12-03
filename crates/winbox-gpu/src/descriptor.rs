@@ -1103,25 +1103,10 @@ pub(crate) fn with_heap<T>(heap: usize, f: impl FnOnce(&Heap) -> T) -> Option<T>
     heaps.iter().any(|&(_, _, h)| h == heap).then(|| f(unsafe { &*(heap as *const Heap) }))
 }
 
-/// Gives back dynamic slots of the host heap behind the title heap at
-/// `heap`, if that host heap instance (`id`) still exists.
-/// Only retire their resources when the host recording cannot run again.
-#[cfg(windows)]
-#[allow(dead_code)]
-pub(crate) fn release_dynamic(heap: usize, id: u64, first: u32, n: u32, retire_resources: bool) {
-    let heaps = SHADER_HEAPS.read().unwrap_or_else(|e| e.into_inner());
-    if heaps.iter().any(|&(_, _, h)| h == heap)
-        // SAFETY: registered heaps are live (removed when dropped).
-        && let Some(Some(host)) = unsafe { &*(heap as *const Heap) }.host.get()
-    {
-        host.release(id, first, n, retire_resources);
-    }
-}
-
 /// Gives back a batch of `(heap, id, first, n)` dynamic slot ranges, acquiring
 /// `SHADER_HEAPS` once for the whole batch and each host heap's dynamic-slot
-/// lock once per distinct `(heap, id)` pair. `retire_resources` as for
-/// [`release_dynamic`].
+/// lock once per distinct `(heap, id)` pair. Only retire their resources when
+/// the host recording cannot run again.
 #[cfg(windows)]
 pub(crate) fn release_dynamic_batch(ranges: &[(usize, u64, u32, u32)], retire_resources: bool) {
     let Some(&(first_heap, first_id, _, _)) = ranges.first() else {
@@ -1138,8 +1123,14 @@ pub(crate) fn release_dynamic_batch(ranges: &[(usize, u64, u32, u32)], retire_re
         }
     };
 
-    // Fast path (the 99% case): every entry belongs to the same `(heap, id)`.
-    // Single `SHADER_HEAPS` lookup, single `HostHeap` lock, zero allocations.
+    if let &[(heap, id, first, n)] = ranges {
+        if let Some(host) = host_for(heap) {
+            host.release(id, first, n, retire_resources);
+        }
+        return;
+    }
+
+    // Every entry belongs to the same `(heap, id)`: look it up once.
     if ranges
         .iter()
         .all(|&(h, id, _, _)| h == first_heap && id == first_id)
@@ -4283,7 +4274,7 @@ mod dynamic_slots_tests {
         assert_eq!(host2.free_dynamic(), free2_init, "all valid h2 ranges freed");
 
         // Release remaining slot via single-range helper and verify cleanup.
-        release_dynamic(addr1, id1, keep1, 3, true);
+        release_dynamic_batch(&[(addr1, id1, keep1, 3)], true);
         assert_eq!(host1.free_dynamic(), free1_init);
 
         release(h2);

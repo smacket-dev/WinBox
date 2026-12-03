@@ -748,9 +748,7 @@ pub(crate) struct State {
 impl Drop for State {
     fn drop(&mut self) {
         crate::descriptor::release_dynamic_batch(&self.dynamic, true);
-        for &(heap, id, first) in &self.shared {
-            SharedTables::let_go(heap, id, first, true);
-        }
+        SharedTables::let_go_batch(self.shared.iter().copied(), true);
     }
 }
 
@@ -787,9 +785,7 @@ impl State {
         }
         crate::descriptor::release_dynamic_batch(&self.dynamic, retire_resources);
         self.dynamic.trim();
-        for (heap, id, first) in self.shared.drain(..) {
-            SharedTables::let_go(heap, id, first, retire_resources);
-        }
+        SharedTables::let_go_batch(self.shared.drain(..), retire_resources);
         self.fresh_tables.trim();
         self.recording = 0;
         self.root_srv_slots.trim();
@@ -2120,12 +2116,9 @@ fn heap_buffer_pass(heap: &crate::descriptor::Heap, host: &crate::descriptor::ho
 
 impl State {
     pub(crate) fn reset(&mut self, pipeline: This) {
-        for (heap, id, first, n) in self.dynamic.drain(..) {
-            crate::descriptor::release_dynamic(heap, id, first, n, true);
-        }
-        for (heap, id, first) in self.shared.drain(..) {
-            SharedTables::let_go(heap, id, first, true);
-        }
+        crate::descriptor::release_dynamic_batch(&self.dynamic, true);
+        self.dynamic.clear();
+        SharedTables::let_go_batch(self.shared.drain(..), true);
         self.pipeline = pipeline as usize;
         self.heaps = [0; 2];
         self.graphics.clear();
@@ -8146,9 +8139,7 @@ impl SharedTables {
 
     /// Runs parked in past frames go back.
     fn give_back(gone: Vec<(usize, u64, u32, u32)>) {
-        for (heap, id, first, n) in gone {
-            crate::descriptor::release_dynamic(heap, id, first, n, true);
-        }
+        crate::descriptor::release_dynamic_batch(&gone, true);
     }
 
     /// The runs parked in the title heap at `heap` go back to `host`, its
@@ -8164,21 +8155,28 @@ impl SharedTables {
         }
         let ours = shared.gone.split_off(before);
         drop(guard);
-        for (_, id, first, n) in ours {
-            host.release(id, first, n, true);
-        }
+        host.release_batch(host.id(), ours.into_iter().map(|(_, _, first, n)| (first, n)), true);
         true
     }
 
-    fn let_go(heap: usize, id: u64, first: u32, retire_resources: bool) {
-        let n = SHARED_TABLES
-            .lock()
-            .unwrap_or_else(|e| e.into_inner())
-            .as_mut()
-            .and_then(|shared| shared.dropped(heap, id, first, park_tables()));
-        if let Some(n) = n {
-            crate::descriptor::release_dynamic(heap, id, first, n, retire_resources);
+    fn let_go_batch(entries: impl Iterator<Item = (usize, u64, u32)>, retire_resources: bool) {
+        let mut entries = entries.peekable();
+        if entries.peek().is_none() {
+            return;
         }
+        let park = park_tables();
+        let released: Vec<(usize, u64, u32, u32)> = {
+            let mut guard = SHARED_TABLES.lock().unwrap_or_else(|e| e.into_inner());
+            let Some(shared) = guard.as_mut() else {
+                return;
+            };
+            entries
+                .filter_map(|(heap, id, first)| {
+                    shared.dropped(heap, id, first, park).map(|n| (heap, id, first, n))
+                })
+                .collect()
+        };
+        crate::descriptor::release_dynamic_batch(&released, retire_resources);
     }
 }
 

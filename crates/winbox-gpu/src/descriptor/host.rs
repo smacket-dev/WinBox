@@ -5910,9 +5910,7 @@ impl HostHeap {
         }
         // Use the normal submission retirement path with the slot locks
         // and allocator lock released.
-        for resource in retired {
-            crate::host::retire_resource(resource);
-        }
+        crate::host::retire_resources(retired.into_iter());
     }
 
     /// Takes the resources the taken dynamic slots `at..at + n` keep into
@@ -5951,9 +5949,7 @@ impl HostHeap {
             }
             self.free.store(slots.free(), std::sync::atomic::Ordering::Relaxed);
         }
-        for resource in retired {
-            crate::host::retire_resource(resource);
-        }
+        crate::host::retire_resources(retired.into_iter());
     }
 
     /// Number of currently free dynamic slots (for tests).
@@ -11907,6 +11903,17 @@ void main() {
         heap.keep_ref(attached, Some(&buffer));
         heap.release(heap.id(), attached, 1, false);
         assert!(heap.kept_in(attached).is_some());
+
+        let first = heap.dynamic(4).expect("four contiguous dynamic slots");
+        for slot in first..first + 4 {
+            heap.keep_ref(slot, Some(&buffer));
+        }
+        heap.release_batch(heap.id(), [(first, 2), (first + 3, 1)], true);
+        assert!(heap.kept_in(first).is_none());
+        assert!(heap.kept_in(first + 1).is_none());
+        assert!(heap.kept_in(first + 2).is_some());
+        assert!(heap.kept_in(first + 3).is_none());
+        heap.release(heap.id(), first + 2, 1, true);
     }
 
     #[test]

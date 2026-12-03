@@ -1081,6 +1081,11 @@ fn close_request(message: u32, wparam: WPARAM, top_level: bool) -> Option<&'stat
     }
 }
 
+/// WinBox may own the only visible window when the swap chain starts first.
+pub(crate) fn close_output_window() {
+    end_title("output window closed (WM_CLOSE)", Box::new(|| {}));
+}
+
 /// Suspends the title as the console does when it ends it, runs `then`
 /// (once), then ends the process. Returns at once; later calls do nothing.
 pub(crate) fn end_title(why: &'static str, then: Box<dyn FnOnce() + Send>) {

@@ -88,6 +88,8 @@ pub mod heap_hooks;
 mod host;
 #[cfg(windows)]
 pub use host::{settings_pad_capture, settings_pad_key};
+#[cfg(windows)]
+pub use host::on_output_window_close;
 /// Controller access to the in-process settings menu.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SettingsPadMode {

@@ -1,6 +1,6 @@
 # Compatibility status
 
-The latest verified milestone is the **opening 3D scene** for one supported Xbox Series executable. WinBox `d35a424` reached that checkpoint with the Series S 540p preset. The hardware table records the checkpoint and configuration for each tested build.
+The latest verified milestone is the **opening 3D scene** for one supported Xbox Series executable. WinBox reached that checkpoint with the Series S 540p and Series X Ray Tracing presets on the tested NVIDIA configuration. The hardware table records the checkpoint and configuration for each tested build.
 
 ## Hardware compatibility
 
@@ -10,7 +10,7 @@ A hardware result applies to the tested WinBox executable, GPU, OS, driver, grap
 
 | GPU brand or requirement | Status | Evidence |
 | --- | --- | --- |
-| NVIDIA | ✅ Supported | WinBox `d35a424` rendered the opening 3D scene with Series S 540p on the tested configuration. Opening-scene rendering remains unverified with Series X Ray Tracing. See [build verification](#winbox-build-verification). |
+| NVIDIA RTX 5070 Ti Laptop GPU | ✅ Supported | The opening 3D scene was captured with the Series S 540p and Series X Ray Tracing presets on the tested configuration. See [build verification](#winbox-build-verification). |
 | AMD | ◯ Unverified | [Historical diagnostic runs](findings.md#what-was-learned-on-the-rx-7900-xtx-2026-11-23-to-2026-11-25) list no traceable WinBox build. A WinBox title run is still needed. |
 | Intel | ◯ Unverified | A WinBox title run is still needed. |
 | Hardware below minimum requirements | ❌ Unsupported | WinBox requires an x64 CPU with AVX2 and a GPU and driver with Direct3D 12, Shader Model 6.6, and directly indexed descriptor heaps. Hardware ray tracing also requires DXR 1.1. |
@@ -24,6 +24,8 @@ The Series X Ray Tracing tests of WinBox `d35a424` used the registered Xbox Seri
 Both runs logged first presentation and DXR 1.1 initialization. The cold run also captured visible startup artwork. The first started with an empty shader cache. The retry reused only the cache produced by the same WinBox binary and restored the opening save. Captures after the transition showed a black picture in both runs, while frame telemetry recorded 3D draws. The harness stopped the processes after the 160-second and 150-second timeouts and their shutdown grace periods.
 
 The Series S 540p replay used the same `d35a424` executable, title, system, and driver. It restored the opening save and reused the shader cache from the earlier run of that executable. The resolved settings were 540p rendering, 1920×1080 output via DLSS Performance, ray tracing off, and frame generation off. A window capture about 126 seconds after launch showed the opening 3D scene, including the waterfront house. The harness stopped the process after the 175-second timeout and shutdown grace period. In-game control and sustained 30 FPS remain unverified.
+
+WinBox `303b4c1` and the output-window shutdown build both rendered the opening room on the same GPU with the Series X Ray Tracing preset. The shutdown build's window capture shows dark square patches on the wall. A matched console image is still needed for a parity comparison. [Build and replay results](bug-journal.md#2026-12-03-output-window-shutdown)
 
 ## Milestones
 
@@ -41,7 +43,7 @@ The [controller replay notes](replay.md#timing-a-controller-replay) describe the
 
 ## Quality and performance
 
-**Historical opening replay benchmark system (`d227bf3`)**
+**Opening replay benchmark system**
 
 | GPU | VRAM | CPU | RAM |
 | --- | --- | --- | --- |
@@ -49,11 +51,11 @@ The [controller replay notes](replay.md#timing-a-controller-replay) describe the
 
 | Area | Current evidence |
 | --- | --- |
-| Frame timing | The historical 118-second opening replay at native 1440p, 4K DLSS Quality, and hardware ray tracing averaged **10.8 FPS** across 671 heavy frames, with a median frame time of **86.8 ms** and a 95th percentile of **131.5 ms**. Sustained 30 FPS needs frames near **33.3 ms**. |
-| Rendering | The opening scene is visible. Incorrect dark surfaces were reproduced, and a matched console visual comparison remains open. |
-| Stability | Short matched opening runs completed without device removal or out-of-memory errors. Longer sessions are still unverified. |
+| Frame timing | The 180-second Series X Ray Tracing replay of the output-window shutdown build averaged **12.09 rendered FPS** over 1,350 heavy frames. Median frame time was **77.3 ms** and p95 was **127.3 ms**. No heavy frame reached the **33.3 ms** budget. |
+| Rendering | The opening scene is visible. The Series X Ray Tracing capture shows dark wall artifacts, and a matched console visual comparison remains open. |
+| Stability | The output-window shutdown build exited with code 0 after a close request. Short replays logged no device removal or out-of-memory errors. Long-session stability is unverified. |
 | Build coverage | Evidence covers one supported executable build. Synthetic tests exercise shared APIs and do not establish another title's compatibility. |
 
-[Benchmark setup and full measurements](bug-journal.md#2026-12-02-trunk-baseline-and-runtime-bcpack-tables)
+[Benchmark setup and full measurements](bug-journal.md#2026-12-03-output-window-shutdown)
 
 When reporting a result, record the WinBox release tag or exact source revision, WinBox executable SHA-256, title build identity, OS build, graphics runtime, GPU model and driver, VRAM, CPU model, RAM, and resolved settings. Include the test duration, input, last observed checkpoint, rendering or stability issues, and a supporting log or replay. Report the same test conditions when comparing revisions.

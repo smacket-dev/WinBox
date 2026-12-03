@@ -82,7 +82,7 @@
 
         <progress class="compatibility-progress" value="4" max="7" aria-label="Compatibility checkpoints" aria-valuetext="4 of 7 checkpoints verified" aria-describedby="progress-evidence">4 of 7</progress>
         <p class="progress-count">4 of 7 verified</p>
-        <p id="progress-evidence">WinBox <code>d35a424</code> reached the opening 3D scene for one Xbox Series executable using the Series S 540p preset. See the hardware section for the tested configuration.</p>
+        <p id="progress-evidence">WinBox reached the opening 3D scene for one Xbox Series executable using the Series S 540p and Series X Ray Tracing presets. See the hardware section for the tested configuration.</p>
         <ol class="milestones" aria-label="Compatibility milestones">
           <li><strong>Title starts</strong><p>Loads the executable and starts title code.</p><span class="milestone-status verified">Verified</span></li>
           <li><strong>First frame presents</strong><p>The first presentation starts the replay clock.</p><span class="milestone-status verified">Verified</span></li>
@@ -103,31 +103,31 @@
       <div class="section-copy">
         <p class="eyebrow">Benchmarks</p>
         <h2 id="status-heading">Opening replay performance</h2>
-        <p>This historical 118-second replay used source revision <code>d227bf3</code>, native 1440p, DLSS Quality to 4K, and hardware ray tracing. It showed incorrect dark surfaces and frame times above the 30 FPS budget. See the hardware results for tests of WinBox builds.</p>
+        <p>The output-window shutdown build ran a 180-second Series X Ray Tracing replay at native 1440p, with DLSS Quality to 4K, hardware DXR 1.1, and frame generation off. The capture showed dark wall artifacts, and heavy frames exceeded the 30 FPS budget.</p>
         <dl class="benchmark-system" aria-label="Benchmark system">
           <div><dt>GPU</dt><dd>NVIDIA GeForce RTX 5070 Ti Laptop GPU</dd></div>
           <div><dt>VRAM</dt><dd>12 GB</dd></div>
           <div><dt>CPU</dt><dd>Intel Core Ultra 9 275HX</dd></div>
           <div><dt>RAM</dt><dd>32 GB</dd></div>
         </dl>
-        <a class="text-link" href="https://github.com/smacket-dev/WinBox/blob/main/docs/bug-journal.md#2026-12-02-trunk-baseline-and-runtime-bcpack-tables">Benchmark setup and results</a>
+        <a class="text-link" href="https://github.com/smacket-dev/WinBox/blob/main/docs/bug-journal.md#2026-12-03-output-window-shutdown">Benchmark setup and results</a>
       </div>
 
       <figure class="benchmark">
         <div class="benchmark-heading"><h3>Opening scene frame times</h3></div>
-        <p class="benchmark-summary"><strong>10.8 FPS</strong> average across 671 heavy frames.</p>
+        <p class="benchmark-summary"><strong>12.09 rendered FPS</strong> average across 1,350 heavy frames.</p>
         <div class="measurements">
           <div class="measure">
             <span>30 FPS frame budget</span><strong>33.3 ms</strong>
             <div class="measure-track" aria-hidden="true"><span style="--portion: 22.2%"></span></div>
           </div>
           <div class="measure">
-            <span>Median heavy frame</span><strong>86.8 ms</strong>
-            <div class="measure-track" aria-hidden="true"><span style="--portion: 57.9%"></span></div>
+            <span>Median heavy frame</span><strong>77.3 ms</strong>
+            <div class="measure-track" aria-hidden="true"><span style="--portion: 51.5%"></span></div>
           </div>
           <div class="measure">
-            <span>95th percentile</span><strong>131.5 ms</strong>
-            <div class="measure-track" aria-hidden="true"><span style="--portion: 87.7%"></span></div>
+            <span>95th percentile</span><strong>127.3 ms</strong>
+            <div class="measure-track" aria-hidden="true"><span style="--portion: 84.9%"></span></div>
           </div>
         </div>
         <figcaption>Lower frame times are better. A 30 FPS target allows about 33.3 ms per frame.</figcaption>
@@ -143,7 +143,7 @@
         <li>
           <h3 class="hardware-vendor"><img class="hardware-logo" src="https://www.nvidia.com/favicon.ico" alt="" width="24" height="24" loading="lazy" referrerpolicy="no-referrer"> NVIDIA</h3>
           <span class="hardware-status hardware-supported"><span aria-hidden="true">✓</span> Supported</span>
-          <p>WinBox <code>d35a424</code> rendered the opening 3D scene on the tested configuration using the Series S 540p preset. Series X Ray Tracing remains unverified.</p>
+          <p>The RTX 5070 Ti Laptop GPU reached the opening 3D scene with Series S 540p and Series X Ray Tracing. The ray-tracing capture shows dark wall artifacts. <a href="https://github.com/smacket-dev/WinBox/blob/main/docs/compatibility.md#winbox-build-verification">Build and test evidence</a></p>
         </li>
         <li>
           <h3 class="hardware-vendor"><img class="hardware-logo amd-logo" src="https://icons.getbootstrap.com/assets/icons/amd.svg" alt="" width="24" height="24" loading="lazy" referrerpolicy="no-referrer"> AMD</h3>

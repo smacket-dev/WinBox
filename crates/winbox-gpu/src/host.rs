@@ -12999,12 +12999,24 @@ fn window(width: u32, height: u32) -> windows::core::Result<HWND> {
     Ok(HWND(hwnd as *mut _))
 }
 
+static OUTPUT_WINDOW_CLOSE: OnceLock<fn()> = OnceLock::new();
+
+/// Set the title lifecycle handler for a close of WinBox's own output window.
+pub fn on_output_window_close(handler: fn()) {
+    let _ = OUTPUT_WINDOW_CLOSE.set(handler);
+}
+
 extern "system" fn window_proc(
     hwnd: HWND,
     message: u32,
     wparam: WPARAM,
     lparam: LPARAM,
 ) -> LRESULT {
+    // The default window procedure sends WM_CLOSE for the close button and Alt+F4.
+    if message == WM_CLOSE && let Some(close) = OUTPUT_WINDOW_CLOSE.get() {
+        close();
+        return LRESULT(0);
+    }
     // SAFETY: the default handling for our window.
     unsafe { DefWindowProcW(hwnd, message, wparam, lparam) }
 }

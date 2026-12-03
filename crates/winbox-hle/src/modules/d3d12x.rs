@@ -18,7 +18,10 @@ fn prepare_device() {
     winbox_gpu::resource::use_page_mapper(super::xmem::map_alias);
     winbox_gpu::resource::use_many_page_mapper(super::xmem::map_aliases);
     #[cfg(windows)]
-    winbox_gpu::on_failure(host_gpu_failed);
+    {
+        winbox_gpu::on_failure(host_gpu_failed);
+        winbox_gpu::on_output_window_close(super::lifecycle::close_output_window);
+    }
 }
 
 /// `D3D12XboxCreateDevice(adapter, parameters, iid, out)`.

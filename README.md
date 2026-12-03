@@ -6,7 +6,7 @@ WinBox is an experimental compatibility layer for running supported Xbox Series 
 
 [Project site](https://smacket-dev.github.io/WinBox/) ? [Compatibility status](docs/compatibility.md) ? [Releases](https://github.com/smacket-dev/WinBox/releases) ? [Source and credits](SOURCE.md)
 
-**Verified replay milestone: opening 3D scene.** WinBox `d35a424` advanced from the main menu into the opening scene using the Series S 540p preset. The next check is live character movement and a working in-game HUD or pause menu. [Evidence and verification criteria](docs/compatibility.md)
+**Verified replay milestone: opening 3D scene.** WinBox reached the opening scene on the tested NVIDIA configuration using the Series S 540p and Series X Ray Tracing presets. The next check is live character movement and a working in-game HUD or pause menu. [Evidence and verification criteria](docs/compatibility.md)
 
 > **WinBox does not endorse or participate in piracy.** Use files from a legally acquired copy of a game that you are authorized to use. This repository and its official releases provide WinBox and its documentation. The project does not host game files or link to unauthorized copies. [Asset policy](docs/asset-policy.md)
 
@@ -14,7 +14,7 @@ WinBox is an experimental compatibility layer for running supported Xbox Series 
 
 The tested configuration uses Windows 11 x64. WinBox requires an x64 CPU with AVX2 and a Direct3D 12 GPU and driver that support Shader Model 6.6 and directly indexed descriptor heaps. Hardware below these minimums is unsupported. Hardware ray tracing also requires DXR 1.1. Gameplay on Windows 10 still needs verification on a WinBox build. WinBox uses your own legally obtained title executable and files. BCPack texture decoding also requires a locally supplied format table.
 
-**GPU compatibility:** WinBox `d35a424` rendered the opening 3D scene on the tested NVIDIA configuration using the Series S 540p preset. Opening-scene rendering with Series X Ray Tracing remains unverified. AMD and Intel still need verified WinBox gameplay results. [Builds, settings, and results](docs/compatibility.md#hardware-compatibility)
+**GPU compatibility:** The opening 3D scene has been captured on the RTX 5070 Ti Laptop GPU. The Series X Ray Tracing capture shows dark wall artifacts. Sustained 30 rendered FPS and visual parity still need verification. AMD and Intel still need verified WinBox gameplay results. [Builds, settings, and results](docs/compatibility.md#hardware-compatibility)
 
 1. Get the Windows ZIP from [Releases](https://github.com/smacket-dev/WinBox/releases) when available, or [build WinBox from source](#build-verify--package). Put `winbox.exe` beside the supported title executable outside the source checkout.
 2. Put `bcpack-tables.bin` in `%LOCALAPPDATA%\winbox` or set `WINBOX_BCPACK_TABLES` to the full file path.
@@ -56,7 +56,7 @@ Run `winbox.exe play --show-settings` to inspect resolved launch settings, activ
 
 Synthetic tests cover the loader, system APIs, shader translation, and graphics behavior. Recorded title runs establish gameplay milestones for a specific build and settings. See [compatibility evidence](docs/compatibility.md) for what those runs verified, and the [benchmark journal](docs/bug-journal.md) for frame-time measurements.
 
-The historical opening replay benchmark (`d227bf3`) used an **NVIDIA GeForce RTX 5070 Ti Laptop GPU**, **12 GB VRAM**, an **Intel Core Ultra 9 275HX**, and **32 GB RAM**. [Benchmark settings and results](docs/bug-journal.md#2026-12-02-trunk-baseline-and-runtime-bcpack-tables)
+The Series X Ray Tracing replay on the output-window shutdown build averaged **12.09 rendered FPS** across 1,350 heavy frames on an **NVIDIA GeForce RTX 5070 Ti Laptop GPU**, **12 GB VRAM**, an **Intel Core Ultra 9 275HX**, and **32 GB RAM**. [Benchmark settings and results](docs/bug-journal.md#2026-12-03-output-window-shutdown)
 
 ## CLI commands & local files
 

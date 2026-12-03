@@ -1,5 +1,24 @@
 # GPU residency bug journal
 
+## 2026-12-03, output-window shutdown
+
+When the swap chain starts before the title creates a window, WinBox creates its own visible output window. The clean `303b4c1` Windows release received `WM_CLOSE` on that window. Windows destroyed it, but the title kept rendering during the 30-second shutdown grace period. The title's hidden window still had the existing lifecycle hook. WinBox now routes close requests from its output window through the same title suspend and exit path. Mandy's [lifecycle change](https://github.com/ProjectLeonida/mandy/commit/a02134a9c60af52b8e0c6bdc6e2fa2bad72e7e75) by `@Andretuta` also distinguishes the title window from other windows. Its hook handles the title window, while this fix addresses WinBox's own output window.
+
+Four 180-second replays used the same executable path, separate profiles from the same warmed cache seed, a hash-checked copy of the opening save, and a first-present controller tape. They ran on Windows 11 build 26300, with an RTX 5070 Ti Laptop GPU (12 GB VRAM, driver 621.24), a Core Ultra 9 275HX, and 32 GB RAM. Series X Ray Tracing resolved to native 2560×1440, DLSS Quality to 3840×2160, DXR 1.1, a 30 FPS cap, and frame generation off.
+
+| Build | Heavy frames | Average rendered FPS | p50 / p95 / p99 | Frames over 250 ms / 1 s | Peak private / dedicated VRAM | Minimum commit headroom |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| First pair, `303b4c1` control | 1,120 | 10.87 | 81.2 / 147.6 / 260.8 ms | 13 / 1 | 31.7 / 10.1 GiB | 372 MiB |
+| First pair, output-window fix | 1,350 | 12.09 | 77.3 / 127.3 / 183.3 ms | 4 / 1 | 29.1 / 10.1 GiB | 357 MiB |
+| Reverse pair, output-window fix | 1,336 | 11.55 | 77.5 / 131.3 / 189.6 ms | 7 / 1 | 31.2 / 10.3 GiB | 274 MiB |
+| Reverse pair, `303b4c1` control | 1,144 | 10.59 | 84.9 / 146.3 / 244.4 ms | 11 / 0 | 31.3 / 10.3 GiB | 350 MiB |
+
+Heavy frames had at least 3,000 draws and exactly one title present within the 180-second measurement window. The replays had different draw workloads. Median draws per heavy frame were 8,851 and 6,263 in the first pair and 8,883 and 6,426 in the reverse pair. Each run recorded about one dropped direct draw or dispatch and seven dropped indirect calls per heavy frame. No heavy frame met the 33.3 ms budget. The logs contained no out-of-memory or device-removal errors. Both builds showed the opening room, and the candidate capture shows dark square patches on the wall.
+
+The candidate suspended the title and saved the pipeline cache after `WM_CLOSE`, then returned exit code 0 within nine seconds in both run orders. Both controls required forced termination. An 85-second candidate replay posted `SC_CLOSE`, the Windows close command, and exited with code 0 within eight seconds.
+
+The control executable SHA-256 was `3343b17be69b22fd51fae6397eb66581c3e2fc1e5d4c257628346107e164bc62`. The candidate was `303b4c1` with this runtime change and executable SHA-256 `682c8eefae5ab5999a0261064f926bcf8d8efdec074d15928d592e9f6004a05c`. Local benchmark receipts are `winbox-main-303b4c1-shutdown-20261203-171332`, `winbox-output-close-candidate-20261203-172213`, `winbox-output-close-reverse-candidate-20261203-173121`, `winbox-output-close-reverse-control-20261203-173443`, and `winbox-output-system-close-20261203-172640`.
+
 ## 2026-12-04, zero-length write-combined range cleanup
 
 `title_memory_freed(base, 0)` already resolves the allocation end for cleanup, but the write-combined registry received the original zero length. Its zero-length path removes only a range starting exactly at `base`, leaving interior or split ranges registered after the reservation is released. Mandy PR #2795 by `@hardly-relevant` (commit `f85d1790a7d625ee79370d6a560b8eb2e67564ee`, GPL-3.0) addresses this cleanup gap. WinBox now passes the resolved freed extent to the write-combined cleanup; it does not enable Mandy's optional write-back behavior.

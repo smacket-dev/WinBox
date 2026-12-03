@@ -1,5 +1,20 @@
 # GPU residency bug journal
 
+## 2026-12-03, preview stability and list workers
+
+Four 165-second replays of Windows preview `v0.1.0-preview.1` (`479bc28`) compared eight and twelve command-list translation workers in both orders. The runs used the same executable, a first-present controller tape, hash-matched copies of the opening save, and separate copies of a warmed cache. They used Windows 11 build 26300, an RTX 5070 Ti Laptop GPU with 12 GB VRAM and driver 621.24, an Intel Core Ultra 9 275HX, and 32 GB RAM. The Series X Ray Tracing preset used native 2560×1440 with DLSS Quality to 3840×2160, hardware DXR 1.1, a 30 FPS cap, and frame generation off. SpaYco’s OceanDrive change to eight through twelve workers prompted the comparison. WinBox tested the existing `WINBOX_THIN_THREADS` setting. [OceanDrive commit `b581eef`](https://oceanport.site/SpaYco/OceanDrive/commit/b581eef8feb06f8bf97f4a16bd03dec610c47232)
+
+| Order | Workers | Heavy frames | Rendered FPS | p50 / p95 / p99 | Median draws | Minimum commit headroom | LLVM out-of-memory messages |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| First control | 8 | 901 | 10.52 | 82.3 / 170.6 / 274.4 ms | 6,279 | 214 MiB | 0 |
+| First candidate | 12 | 1,028 | 11.17 | 80.3 / 155.6 / 234.1 ms | 8,886 | 338 MiB | 0 |
+| Reverse candidate | 12 | 895 | 10.76 | 81.8 / 167.0 / 294.8 ms | 6,485 | 129 MiB | 1 |
+| Reverse control, exited early | 8 | 560 | 11.31 | 75.9 / 128.6 / 229.8 ms | 6,384 | 94 MiB | 2 |
+
+Heavy frames had at least 3,000 draws and exactly one title present. Every heavy frame exceeded 33.3 ms. In the overlapping workload of 5,800–6,599 draws and 2,700–3,300 dispatches, the first eight-worker and reverse twelve-worker runs had median submission preparation of 39.33 and 39.17 ms, with median copyback of 32.90 and 33.71 ms. The first pair covered different draw workloads, and the final run dropped substantial rendering work before crashing. The performance effect of twelve workers remains unverified.
+
+The first three replays closed with exit code 0. The final replay exited after 141 seconds. The Windows application log identified `nvgpucomp64.dll` with exception `0xC0000409`, and the replay logged two LLVM allocation failures while WinBox was deferring pipeline builds. The driver call that failed remains under investigation. No replay logged device removal. Local receipts are `winbox-list-workers-20261203-152842-1-thin-8` through `winbox-list-workers-20261203-152842-4-thin-8`.
+
 ## 2026-12-03, output-window shutdown
 
 When the swap chain starts before the title creates a window, WinBox creates its own visible output window. The clean `303b4c1` Windows release received `WM_CLOSE` on that window. Windows destroyed it, but the title kept rendering during the 30-second shutdown grace period. The title's hidden window still had the existing lifecycle hook. WinBox now routes close requests from its output window through the same title suspend and exit path. Mandy's [lifecycle change](https://github.com/ProjectLeonida/mandy/commit/a02134a9c60af52b8e0c6bdc6e2fa2bad72e7e75) by `@Andretuta` also distinguishes the title window from other windows. Its hook handles the title window, while this fix addresses WinBox's own output window.

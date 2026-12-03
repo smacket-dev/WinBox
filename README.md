@@ -15,6 +15,8 @@ WinBox is an experimental compatibility layer for running supported Xbox Series 
 
 You need Windows 11 x64 or an updated Windows 10 x64 installation, a CPU with AVX2, and a Direct3D 12 GPU and driver with Shader Model 6.6 support. WinBox uses your own legally obtained title executable and files. BCPack texture decoding also requires a locally supplied format table.
 
+**GPU compatibility:** ✅ NVIDIA RTX 5070 Ti Laptop GPU, verified through the opening scene. ✅ AMD Radeon RX 7900 XTX, tested on an earlier build. ◯ Intel Arc B580, current gameplay unverified. ❌ GPUs without Shader Model 6.6, unsupported. [Hardware requirements and test evidence](docs/compatibility.md#hardware-compatibility)
+
 1. Get the Windows ZIP from [Releases](https://github.com/smacket-dev/WinBox/releases) when available, or [build WinBox from source](#build-verify--package). Put `winbox.exe` beside the supported title executable outside the source checkout.
 2. Put `bcpack-tables.bin` in `%LOCALAPPDATA%\winbox` or set `WINBOX_BCPACK_TABLES` to the full file path.
 3. Open PowerShell in that folder and run `.\winbox.exe play "C:\Path\To\Title.exe"` with your actual executable path.
@@ -54,6 +56,8 @@ Run `winbox.exe play --show-settings` to inspect resolved launch settings, activ
 ## Verification & measurements
 
 Synthetic tests cover the loader, system APIs, shader translation, and graphics behavior. Recorded title runs establish gameplay milestones for a specific build and settings. See [compatibility evidence](docs/compatibility.md) for what those runs verified, and the [benchmark journal](docs/bug-journal.md) for frame-time measurements.
+
+The opening replay benchmark used an **NVIDIA GeForce RTX 5070 Ti Laptop GPU**, **12 GB VRAM**, an **Intel Core Ultra 9 275HX**, and **32 GB RAM**. [Benchmark settings and results](docs/bug-journal.md#2026-12-02-trunk-baseline-and-runtime-bcpack-tables)
 
 ## CLI commands & local files
 

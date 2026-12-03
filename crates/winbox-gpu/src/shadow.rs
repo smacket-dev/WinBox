@@ -12792,8 +12792,8 @@ mod write_combined_tests {
 #[cfg(test)]
 mod gpu_readonly_tests {
     use super::{
-        gpu_readonly_freed, overlaps_gpu_readonly, title_memory_gpu_readonly, title_memory_gpu_writable,
-        writable_subranges,
+        gpu_readonly_freed, is_write_combined, overlaps_gpu_readonly, title_memory_gpu_readonly,
+        title_memory_gpu_writable, title_memory_write_combined, writable_subranges,
     };
 
     /// Simulates a single placed buffer spanning a GPU-read-only CPU constant
@@ -12887,7 +12887,7 @@ mod gpu_readonly_tests {
     /// sub-ranges inside the reservation (both interior sub-ranges and split tails),
     /// without disturbing a separate reservation.
     #[test]
-    fn zero_length_release_clears_readonly_range_inside_reservation() {
+    fn zero_length_release_clears_readonly_and_write_combined_ranges_inside_reservation() {
         use crate::memcalls::sys::{
             MEM_COMMIT, MEM_RELEASE, MEM_RESERVE, PAGE_NOACCESS, PAGE_READWRITE, VirtualAlloc, VirtualFree,
         };
@@ -12909,10 +12909,16 @@ mod gpu_readonly_tests {
         title_memory_gpu_readonly(inner, 0x3_0000);
         title_memory_gpu_writable(base + 0x2_0000, 0x1_0000); // leaves [inner..+64K) and [base+0x3_0000..+64K)
         title_memory_gpu_readonly(other, 0x1_0000);
+        title_memory_write_combined(inner + 0x1000, 0x1000);
+        title_memory_write_combined(base + 0x3_0000, 0x1000);
+        title_memory_write_combined(other + 0x8000, 0x1000);
 
         assert_eq!(writable_subranges(inner as u64, 0x1_0000), Some(vec![]));
         assert_eq!(writable_subranges((base + 0x3_0000) as u64, 0x1_0000), Some(vec![]));
         assert_eq!(writable_subranges(other as u64, 0x1_0000), Some(vec![]));
+        assert!(is_write_combined(inner as u64 + 0x1000, 0x1000));
+        assert!(is_write_combined((base + 0x3_0000) as u64, 0x1000));
+        assert!(is_write_combined((other + 0x8000) as u64, 0x1000));
 
         // Release `base` with len == 0 (before VirtualFree, as `title_virtual_free` does).
         crate::watch::title_memory_freed(base, 0);
@@ -12929,16 +12935,32 @@ mod gpu_readonly_tests {
             None,
             "split RO tail inside reservation must be cleared on zero-length release"
         );
+        assert!(
+            !is_write_combined(inner as u64 + 0x1000, 0x1000),
+            "interior write-combined range must be cleared on zero-length release"
+        );
+        assert!(
+            !is_write_combined((base + 0x3_0000) as u64, 0x1000),
+            "split write-combined tail must be cleared on zero-length release"
+        );
         assert_eq!(
             writable_subranges(other as u64, 0x1_0000),
             Some(vec![]),
             "unrelated reservation must remain tracked"
+        );
+        assert!(
+            is_write_combined((other + 0x8000) as u64, 0x1000),
+            "unrelated write-combined reservation must remain tracked"
         );
 
         crate::watch::title_memory_freed(other, 0);
         // SAFETY: releasing our second test reservation.
         assert_ne!(unsafe { VirtualFree(other_ptr, 0, MEM_RELEASE) }, 0);
         assert_eq!(writable_subranges(other as u64, 0x1_0000), None);
+        assert!(
+            !is_write_combined((other + 0x8000) as u64, 0x1000),
+            "zero-length release must clear the unrelated reservation when it is freed"
+        );
     }
 }
 

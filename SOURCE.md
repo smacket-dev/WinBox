@@ -8,6 +8,7 @@ The initial WinBox commit is a source snapshot assembled by `@smacket-dev`. Auth
 
 - Project foundations and translation work ? `@Marvisak`, `@trustno1-coder`, `@TaynanGT`, `@fxceless`, `@readmet3xt-lab`, `@codec-d`, `@DexNom`, `@avatarmanz`, and other upstream contributors.
 - Memory handling and read-beside work ? `@myokex` and Joshua Odom.
+- Zero-length write-combined range cleanup adapted from `@hardly-relevant`, [ProjectLeonida/mandy#2795](https://github.com/ProjectLeonida/mandy/pull/2795), commit [`f85d1790a7d625ee79370d6a560b8eb2e67564ee`](https://github.com/ProjectLeonida/mandy/commit/f85d1790a7d625ee79370d6a560b8eb2e67564ee). WinBox uses its existing resolved allocation extent and does not adopt the optional write-back behavior.
 - Hardware DXR 1.1 ? `@dyshay`, `@dakisback2`, and `@Leslie-d-a`.
 - Additional contributions and testing ? `@Belobug`, `@ItsMK1`, `@mikan123pro`, and `@DueTonight`.
 

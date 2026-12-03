@@ -55,6 +55,52 @@ The run averaged 7.68 rendered FPS across 82 loaded-scene samples, with
 4.58 FPS and reached 267 MiB. The runs shared a cache and had different
 timing, and full file backing remains opt-in.
 
+### December 3 matched Series X ray-tracing comparison
+
+Four 160-second replays used the same `4dea39b` executable
+(`CA218FADA330861533669BC92DEDEDE42195750AE4628C781B7CBF7E42FD2EA1`),
+title (`E95020B2FA4A721DB3DF59FDECF75621730AC559D8835252F6C3B658D5A08993`),
+seed profile, copied save, and controller replay. The first pair ran file
+backing off then on; the second ran on then off. The system was Windows 11
+build 26300 with an NVIDIA GeForce RTX 5070 Ti Laptop GPU (12,227 MiB VRAM,
+driver 621.24), Intel Core Ultra 9 275HX, and 32 GB RAM. Settings were the
+Series X Ray Tracing preset, native 2560x1440 rendering, DLSS Quality to
+3840x2160, hardware DXR 1.1, 30 FPS cap, and frame generation off.
+
+The table uses telemetry from 80 to 160 seconds. FPS is rendered FPS,
+calculated as sample count divided by summed `frame_ms`; frame-time
+percentiles use the nearest-index method in the replay summary script.
+Stalls count samples above 250 ms and above 1 second. No sample in any run
+met the 33.3 ms budget.
+
+| Order and mode | Samples | Average rendered FPS | p50 / p95 / p99 (ms) | >250 ms / >1 s |
+| --- | ---: | ---: | ---: | ---: |
+| First, `WINBOX_CARD_CPU_FILE=0` | 954 | 11.93 | 78.8 / 123.1 / 169.6 | 2 / 0 |
+| First, `WINBOX_CARD_CPU_FILE=1` | 1,031 | 12.91 | 70.5 / 112.0 / 177.3 | 8 / 1 |
+| Reverse, `WINBOX_CARD_CPU_FILE=1` | 1,004 | 12.55 | 72.3 / 119.9 / 210.9 | 5 / 0 |
+| Reverse, `WINBOX_CARD_CPU_FILE=0` | 1,035 | 12.93 | 72.5 / 112.4 / 193.7 | 3 / 0 |
+
+| Order and mode | Peak private memory (MiB) | Peak dedicated VRAM (MiB) | Peak file-backed mirrors (MiB) | Minimum commit headroom (MiB) |
+| --- | ---: | ---: | ---: | ---: |
+| First, `WINBOX_CARD_CPU_FILE=0` | 32,561 | 10,339 | 0 | 1,087 |
+| First, `WINBOX_CARD_CPU_FILE=1` | 31,480 | 9,995 | 1,704 | 325 |
+| Reverse, `WINBOX_CARD_CPU_FILE=1` | 31,703 | 10,474 | about 1,702 | 771 |
+| Reverse, `WINBOX_CARD_CPU_FILE=0` | 31,707 | 10,306 | 0 | 943 |
+
+File backing lowered sampled peak private memory in the first pair, but
+not the reverse pair; minimum commit headroom was lower in both enabled
+runs. Average FPS changed direction across run order, and all four runs
+missed the frame budget. No out-of-memory or device-removal errors were
+logged, but the harness had to stop each process after its shutdown grace
+period and the short captures do not establish a stable memory plateau.
+This comparison does not justify enabling file backing by default or claim
+a performance or long-session stability improvement. Receipts are kept
+outside the repository in `C:\Games\GTA VI\VIceLayer-bench`, under
+`winbox-main-4dea39b-fileback-off-control`,
+`winbox-main-4dea39b-fileback-on-candidate`,
+`winbox-main-4dea39b-fileback-reverse-on`, and
+`winbox-main-4dea39b-fileback-reverse-off`.
+
 ## Compact submission upload buffers
 
 The default allocator rounds a submission upload to the next 64 KiB when

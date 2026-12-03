@@ -26,13 +26,16 @@ jobs:
         uses: actions/checkout@v5
         with:
           ref: refs/heads/main
-      - name: Link to the deployed source revision
+      - name: Prepare source links and stylesheet for deployment
         run: |
           revision=$(git rev-parse HEAD)
           repository_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          stylesheet="styles.$(sha256sum site/styles.css | cut -c1-12).css"
+          cp site/styles.css "site/$stylesheet"
           sed -i \
             -e "s|$repository_url/blob/main/|$repository_url/blob/$revision/|g" \
             -e "s|$repository_url/tree/main/site|$repository_url/tree/$revision/site|g" \
+            -e "s|href=\"styles.css\"|href=\"$stylesheet\"|" \
             -e "s|>Site source</a>|>Site source (${revision:0:7})</a>|" \
             site/index.html
       - name: Setup Pages

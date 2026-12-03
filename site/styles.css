@@ -266,16 +266,17 @@ h3 { font-size: 1.15rem; font-weight: 690; letter-spacing: -.018em; }
 .progress-heading {
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
   align-items: end;
   gap: .7rem 1.25rem;
 }
 .progress-heading h2 { margin-top: .35rem; }
 .progress-score {
+  margin-inline-start: auto;
   color: var(--lime);
   font-size: clamp(1.25rem, 2.6vw, 1.85rem);
   font-weight: 750;
   line-height: 1.25;
+  text-align: right;
   font-variant-numeric: tabular-nums;
 }
 .progress-count {

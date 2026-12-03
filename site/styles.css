@@ -342,6 +342,13 @@ h3 { font-size: 1.15rem; font-weight: 690; letter-spacing: -.018em; }
 .benchmark-heading a { color: var(--accent); font: .8125rem/1.4 var(--mono); }
 .benchmark > p, .benchmark figcaption { color: var(--muted); font-size: .875rem; }
 .benchmark > p { margin-block: .5rem 1.1rem; }
+.benchmark-summary strong {
+  margin-right: .2rem;
+  color: var(--lime);
+  font-size: 1.45rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
 .measurements { display: grid; gap: .7rem; }
 .measure { display: grid; grid-template-columns: 1fr auto; gap: .3rem .5rem; font-size: .875rem; }
 .measure strong { font-family: var(--mono); white-space: nowrap; }

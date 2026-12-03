@@ -20,7 +20,7 @@ The [controller replay notes](replay.md#timing-a-controller-replay) describe the
 
 | Area | Current evidence |
 | --- | --- |
-| Frame timing | A 118-second RTX 5070 Ti Laptop GPU opening replay at native 1440p, 4K DLSS Quality, and hardware ray tracing recorded a median heavy frame of **86.8 ms** and a 95th percentile of **131.5 ms**. Sustained 30 FPS needs frames near **33.3 ms**. |
+| Frame timing | A 118-second RTX 5070 Ti Laptop GPU opening replay at native 1440p, 4K DLSS Quality, and hardware ray tracing averaged **10.8 FPS** across 671 heavy frames, with a median frame time of **86.8 ms** and a 95th percentile of **131.5 ms**. Sustained 30 FPS needs frames near **33.3 ms**. |
 | Rendering | The opening scene is visible. Incorrect dark surfaces were reproduced, and a matched console visual comparison remains open. |
 | Stability | Short matched opening runs completed without device removal or out-of-memory errors. Longer sessions are still unverified. |
 | Build coverage | Evidence covers one supported executable build. Synthetic tests exercise shared APIs and do not establish another title's compatibility. |

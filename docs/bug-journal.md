@@ -1,5 +1,15 @@
 # GPU residency bug journal
 
+## 2026-12-04, Series X Ray Tracing baseline
+
+WinBox `22e3627` completed a 165-second opening replay on Windows 11 build 26300 with an RTX 5070 Ti Laptop GPU (12 GB VRAM, driver 621.24), an Intel Core Ultra 9 275HX, and 32 GB RAM. Series X Ray Tracing used native 2560×1440, DLSS Quality to 3840×2160, hardware DXR 1.1, a 30 FPS cap, and frame generation off. The isolated profile used a hash-matched opening save, a copied warm cache, and a controller replay beginning at the first presentation request.
+
+The measurement includes 1,251 frames with at least 3,000 draws and exactly one title present. Dividing rendered frames by their summed frame times gives **13.21 FPS**. The median, p95, and p99 were **67.1, 136.0, and 223.2 ms**. All heavy frames exceeded 33.3 ms, six exceeded 250 ms, and the longest took 447.8 ms. Median submission preparation was 35.7 ms and median copyback was 33.1 ms. Telemetry recorded 1,259 dropped direct draws or dispatches and 8,813 dropped indirect calls across the heavy frames.
+
+Sampled peak private memory was 30,985 MiB, peak dedicated VRAM was 10,506 MiB, and minimum Windows commit headroom was 314 MiB. The log recorded no out-of-memory or device removal messages. WinBox handled the close request and exited with code 0 in about seven seconds. The replay measures the opening workload on this build. Long-session stability and Xbox Series X visual parity remain unverified.
+
+The release executable SHA-256 was `A49C20440A1A2C8B82D3E12B8446415D22AB68053F3CD13457FD8C390C1EAD51`. The local receipt is `winbox-bvh-size-copy-20261204-080727-1-answer`.
+
 ## 2026-12-03, preview stability and list workers
 
 Four 165-second replays of Windows preview `v0.1.0-preview.1` (`479bc28`) compared eight and twelve command-list translation workers in both orders. The runs used the same executable, a first-present controller tape, hash-matched copies of the opening save, and separate copies of a warmed cache. They used Windows 11 build 26300, an RTX 5070 Ti Laptop GPU with 12 GB VRAM and driver 621.24, an Intel Core Ultra 9 275HX, and 32 GB RAM. The Series X Ray Tracing preset used native 2560×1440 with DLSS Quality to 3840×2160, hardware DXR 1.1, a 30 FPS cap, and frame generation off. SpaYco’s OceanDrive change to eight through twelve workers prompted the comparison. WinBox tested the existing `WINBOX_THIN_THREADS` setting. [OceanDrive commit `b581eef`](https://oceanport.site/SpaYco/OceanDrive/commit/b581eef8feb06f8bf97f4a16bd03dec610c47232)

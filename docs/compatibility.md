@@ -51,11 +51,11 @@ The [controller replay notes](replay.md#timing-a-controller-replay) describe the
 
 | Area | Current evidence |
 | --- | --- |
-| Frame timing | The 180-second Series X Ray Tracing replay of the output-window shutdown build averaged **12.09 rendered FPS** over 1,350 heavy frames. Median frame time was **77.3 ms** and p95 was **127.3 ms**. No heavy frame reached the **33.3 ms** budget. |
+| Frame timing | The 165-second Series X Ray Tracing replay of WinBox `22e3627` averaged **13.21 rendered FPS** over 1,251 heavy frames. Median frame time was **67.1 ms**, p95 was **136.0 ms**, and p99 was **223.2 ms**. All heavy frames exceeded the **33.3 ms** budget. |
 | Rendering | The opening scene is visible. The Series X Ray Tracing capture shows dark wall artifacts, and a matched console visual comparison remains open. |
-| Stability | The output-window shutdown replays exited with code 0 after a close request. A later replay of the published preview crashed in NVIDIA's shader compiler during low Windows commit headroom. Long-session stability is unverified. [Preview failure evidence](bug-journal.md#2026-12-03-preview-stability-and-list-workers) |
+| Stability | The `22e3627` replay exited with code 0 after a close request. Minimum sampled Windows commit headroom was 314 MiB. A replay of the published preview crashed in NVIDIA's shader compiler during low commit headroom. Long-session stability is unverified. [Preview failure evidence](bug-journal.md#2026-12-03-preview-stability-and-list-workers) |
 | Build coverage | Evidence covers one supported executable build. Synthetic tests exercise shared APIs and do not establish another title's compatibility. |
 
-[Benchmark setup and full measurements](bug-journal.md#2026-12-03-output-window-shutdown)
+[Benchmark setup and full measurements](bug-journal.md#2026-12-04-series-x-ray-tracing-baseline)
 
 When reporting a result, record the WinBox release tag or exact source revision, WinBox executable SHA-256, title build identity, OS build, graphics runtime, GPU model and driver, VRAM, CPU model, RAM, and resolved settings. Include the test duration, input, last observed checkpoint, rendering or stability issues, and a supporting log or replay. Report the same test conditions when comparing revisions.

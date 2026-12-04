@@ -103,32 +103,32 @@
       <div class="section-copy">
         <p class="eyebrow">Benchmarks</p>
         <h2 id="status-heading">Opening replay performance</h2>
-        <p>The output-window shutdown build ran a 180-second Series X Ray Tracing replay at native 1440p, with DLSS Quality to 4K, hardware DXR 1.1, and frame generation off. The capture showed dark wall artifacts, and heavy frames exceeded the 30 FPS budget.</p>
+        <p>WinBox <code>22e3627</code> ran a 165-second Series X Ray Tracing replay at native 1440p, with DLSS Quality to 4K, hardware DXR 1.1, and frame generation off. Every heavy frame exceeded the 30 FPS budget.</p>
         <dl class="benchmark-system" aria-label="Benchmark system">
           <div><dt>GPU</dt><dd>NVIDIA GeForce RTX 5070 Ti Laptop GPU</dd></div>
           <div><dt>VRAM</dt><dd>12 GB</dd></div>
           <div><dt>CPU</dt><dd>Intel Core Ultra 9 275HX</dd></div>
           <div><dt>RAM</dt><dd>32 GB</dd></div>
         </dl>
-        <a class="text-link" href="https://github.com/smacket-dev/WinBox/blob/main/docs/bug-journal.md#2026-12-03-output-window-shutdown">Benchmark setup and results</a>
-        <p>A later Windows preview replay on this system hit an NVIDIA shader compiler crash when Windows commit headroom fell below 100 MiB. <a href="https://github.com/smacket-dev/WinBox/blob/main/docs/bug-journal.md#2026-12-03-preview-stability-and-list-workers">Preview stability results</a></p>
+        <a class="text-link" href="https://github.com/smacket-dev/WinBox/blob/main/docs/bug-journal.md#2026-12-04-series-x-ray-tracing-baseline">Benchmark setup and results</a>
+        <p>A replay of the published Windows preview on this system hit an NVIDIA shader compiler crash when Windows commit headroom fell below 100 MiB. <a href="https://github.com/smacket-dev/WinBox/blob/main/docs/bug-journal.md#2026-12-03-preview-stability-and-list-workers">Preview stability results</a></p>
       </div>
 
       <figure class="benchmark">
         <div class="benchmark-heading"><h3>Opening scene frame times</h3></div>
-        <p class="benchmark-summary"><strong>12.09 rendered FPS</strong> average across 1,350 heavy frames.</p>
+        <p class="benchmark-summary"><strong>13.21 rendered FPS</strong> average across 1,251 heavy frames.</p>
         <div class="measurements">
           <div class="measure">
             <span>30 FPS frame budget</span><strong>33.3 ms</strong>
             <div class="measure-track" aria-hidden="true"><span style="--portion: 22.2%"></span></div>
           </div>
           <div class="measure">
-            <span>Median heavy frame</span><strong>77.3 ms</strong>
-            <div class="measure-track" aria-hidden="true"><span style="--portion: 51.5%"></span></div>
+            <span>Median heavy frame</span><strong>67.1 ms</strong>
+            <div class="measure-track" aria-hidden="true"><span style="--portion: 44.7%"></span></div>
           </div>
           <div class="measure">
-            <span>95th percentile</span><strong>127.3 ms</strong>
-            <div class="measure-track" aria-hidden="true"><span style="--portion: 84.9%"></span></div>
+            <span>95th percentile</span><strong>136.0 ms</strong>
+            <div class="measure-track" aria-hidden="true"><span style="--portion: 90.7%"></span></div>
           </div>
         </div>
         <figcaption>Lower frame times are better. A 30 FPS target allows about 33.3 ms per frame.</figcaption>

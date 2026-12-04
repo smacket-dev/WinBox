@@ -56,9 +56,9 @@ Run `winbox.exe play --show-settings` to inspect resolved launch settings, activ
 
 Synthetic tests cover the loader, system APIs, shader translation, and graphics behavior. Recorded title runs establish gameplay milestones for a specific build and settings. See [compatibility evidence](docs/compatibility.md) for what those runs verified, and the [benchmark journal](docs/bug-journal.md) for frame-time measurements.
 
-The Series X Ray Tracing replay on the output-window shutdown build averaged **12.09 rendered FPS** across 1,350 heavy frames on an **NVIDIA GeForce RTX 5070 Ti Laptop GPU**, **12 GB VRAM**, an **Intel Core Ultra 9 275HX**, and **32 GB RAM**. [Benchmark settings and results](docs/bug-journal.md#2026-12-03-output-window-shutdown)
+The Series X Ray Tracing replay on WinBox `22e3627` averaged **13.21 rendered FPS** across 1,251 heavy frames on an **NVIDIA GeForce RTX 5070 Ti Laptop GPU**, **12 GB VRAM**, an **Intel Core Ultra 9 275HX**, and **32 GB RAM**. [Benchmark settings and results](docs/bug-journal.md#2026-12-04-series-x-ray-tracing-baseline)
 
-The Windows preview later reproduced an NVIDIA shader compiler crash on the same system when Windows commit headroom fell below 100 MiB. [Preview replay and failure evidence](docs/bug-journal.md#2026-12-03-preview-stability-and-list-workers)
+The published Windows preview reproduced an NVIDIA shader compiler crash on the same system when Windows commit headroom fell below 100 MiB. [Preview replay and failure evidence](docs/bug-journal.md#2026-12-03-preview-stability-and-list-workers)
 
 ## CLI commands & local files
 

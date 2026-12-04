@@ -1,5 +1,26 @@
 # GPU residency bug journal
 
+## 2026-12-04, descriptors across watch pages
+
+The descriptor mirror split dirty memory at Windows write-watch page boundaries. A descriptor that began on one page and ended on the next could fall outside both jobs. The candidate assigns each affected descriptor to one worker and gives a page-crossing record its own kernel read. The read stays within the host heap's mirrored slot count. Adapted from `@Tristan1019-user` in [Foxhound PR #504](https://github.com/readmet3xt-lab/foxhound/pull/504).
+
+A D3D12 regression test on the RTX 5070 Ti Laptop GPU copied a 16-byte sampler across a page boundary. Before the fix, neither of the two host slots was populated. With the fix, the written sampler was populated and the adjacent slot stayed empty. A separate test covers unordered dirty ranges, overlapping coverage, the host slot cap, and writes to the trailing page of a 16-byte or 32-byte record.
+
+Four 165-second replays used the same system, Series X Ray Tracing settings, copied save and warm cache seed as the baseline below. Each reached the opening room and closed with exit code 0. The logs recorded no out-of-memory or device-removal errors.
+
+| Order | Heavy frames | Rendered FPS | p50 / p95 / p99 (ms) | >250 ms / >1 s | Peak private / dedicated VRAM (MiB) | Minimum commit headroom (MiB) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| First control | 1,198 | 11.84 | 77.1 / 136.9 / 230.6 | 8 / 1 | 30,118 / 10,586 | 459 |
+| First candidate | 1,209 | 11.64 | 79.0 / 133.1 / 199.1 | 4 / 0 | 31,052 / 10,726 | 361 |
+| Reverse candidate | 1,142 | 11.43 | 79.7 / 138.2 / 273.5 | 14 / 0 | 30,675 / 10,439 | 511 |
+| Reverse control | 1,161 | 12.05 | 72.0 / 165.9 / 229.1 | 9 / 1 | 31,699 / 10,246 | 363 |
+
+In the reverse pair, limiting the 80–160 second samples to 5,800–6,599 draws and 2,700–3,300 dispatches gave 12.31 rendered FPS on the candidate and 12.97 on the control. Both averaged about eight dropped direct or indirect calls per frame. The captures differed in camera position. This version remains on the topic branch while the scan for aligned heaps is preserved in a narrower candidate.
+
+The control executable SHA-256 was `A49C20440A1A2C8B82D3E12B8446415D22AB68053F3CD13457FD8C390C1EAD51`. The candidate SHA-256 was `36273E9597C92E5E07BDA02E75646C128FF390315B7812B3ABC075F3D6D1CB34`. The local receipts start with `winbox-descriptor-straddle-20261204-084323` and `winbox-descriptor-straddle-reverse-20261204-084949`.
+
+The narrower candidate kept the existing scan for aligned heaps. Its 165-second replay reached the room and closed normally without an out-of-memory or device-removal message. Its 931 heavy frames averaged 11.41 rendered FPS, with 75.0 ms median, 174.8 ms p95, and 317.5 ms p99. Twenty heavy frames exceeded 250 ms. Peak private memory was 30,407 MiB, peak dedicated VRAM was 10,818 MiB, and minimum commit headroom was 326 MiB. The median workload was 8,848 draws per heavy frame, while both controls were near 6,300. The GPU sampler regression passed independently. A fixed-camera comparison is still needed before merging the candidate. Its executable SHA-256 was `BC3E8D30FDEA7E2A6B7500DBABE90258B062A0D254504CCFC65788174890D515`. The local receipt is `winbox-descriptor-straddle-misaligned-only-20261204-090935-candidate`.
+
 ## 2026-12-04, Series X Ray Tracing baseline
 
 WinBox `22e3627` completed a 165-second opening replay on Windows 11 build 26300 with an RTX 5070 Ti Laptop GPU (12 GB VRAM, driver 621.24), an Intel Core Ultra 9 275HX, and 32 GB RAM. Series X Ray Tracing used native 2560×1440, DLSS Quality to 3840×2160, hardware DXR 1.1, a 30 FPS cap, and frame generation off. The isolated profile used a hash-matched opening save, a copied warm cache, and a controller replay beginning at the first presentation request.
@@ -9,6 +30,21 @@ The measurement includes 1,251 frames with at least 3,000 draws and exactly one 
 Sampled peak private memory was 30,985 MiB, peak dedicated VRAM was 10,506 MiB, and minimum Windows commit headroom was 314 MiB. The log recorded no out-of-memory or device removal messages. WinBox handled the close request and exited with code 0 in about seven seconds. The replay measures the opening workload on this build. Long-session stability and Xbox Series X visual parity remain unverified.
 
 The release executable SHA-256 was `A49C20440A1A2C8B82D3E12B8446415D22AB68053F3CD13457FD8C390C1EAD51`. The local receipt is `winbox-bvh-size-copy-20261204-080727-1-answer`.
+
+## 2026-12-04, covered buffer refresh study
+
+Four 165-second replays tested `WINBOX_REFRESH_WITHIN=0,1,1,0` on one release binary based on `22e3627`, with the same hardware, Series X Ray Tracing settings, warm cache seed, and copied save as the baseline above. The candidate adapted the optimization from `@SpaYco` that skips a refresh when earlier requests covered its entire byte range in the same title-write interval. WinBox already skips exact duplicates. [OceanDrive change](https://oceanport.site/SpaYco/OceanDrive/commit/0eb4a1f5d17b6d9482bf5b36645cf85ec0a1e4da)
+
+| Order and mode | Heavy frames in seconds 80–160 | Rendered FPS | p50 / p95 / p99 (ms) | >250 ms / >1 s | Peak private / dedicated VRAM (MiB) | Minimum commit headroom (MiB) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| First control | 790 | 10.60 | 77.6 / 142.7 / 254.2 | 8 / 2 | 31,428 / 10,574 | 424 |
+| First candidate | 931 | 12.15 | 78.6 / 112.5 / 164.1 | 1 / 0 | 31,457 / 10,616 | 377 |
+| Reverse candidate | 963 | 12.64 | 74.6 / 114.7 / 176.3 | 0 / 0 | 30,448 / 10,704 | 351 |
+| Reverse control | 1,010 | 13.02 | 72.3 / 110.0 / 174.1 | 2 / 0 | 29,896 / 10,449 | 363 |
+
+Heavy frames had at least 3,000 draws and exactly one title present. All exceeded 33.3 ms. Median draws varied from 6,271 to 8,621. For the reverse pair, restricting the comparison to 5,800–6,599 draws and 2,700–3,300 dispatches gave median preparation of 36.93 ms on the control and 37.43 ms on the candidate. Median copyback was 34.70 and 35.40 ms, respectively. Both modes averaged about eight dropped direct or indirect calls per frame. All runs closed with exit code 0 and logged no out-of-memory or device-removal messages. The study did not establish a submission-preparation improvement, and the candidate stayed off main.
+
+The release executable SHA-256 was `CE95C1E171BAA01FED4EBAC0FD25DC04396C5225B933C10DDE5D6911B05863AB`. Local receipt names start with `winbox-refresh-within-20261204-081542`.
 
 ## 2026-12-03, preview stability and list workers
 
